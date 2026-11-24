@@ -25,13 +25,14 @@ export interface Hue {
 }
 
 /**
- * Chromatic hues. The syntax budget is at most 6 of these; status colors reuse them where
- * possible. Values other than the three references are provisional (Phase 2 tunes them).
+ * Chromatic hues. Syntax uses five: clay, sage, teal, blue, plum (ochre was dropped in Phase 2:
+ * at 4.5:1 on ivory it does not fit in sRGB at its chroma, and it collapsed onto clay under
+ * deuteranopia). Amber and crimson serve status colors (warning, error) and the terminal.
  */
 export const HUES = {
   clay: { h: 38.8, C: 0.131 },
   crimson: { h: 22, C: 0.15 },
-  ochre: { h: 75, C: 0.12 },
+  amber: { h: 75, C: 0.12 },
   sage: { h: 127.1, C: 0.09 },
   teal: { h: 190, C: 0.075 },
   blue: { h: 249.3, C: 0.09 },

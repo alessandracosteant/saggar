@@ -1,9 +1,9 @@
 /**
  * Semantic tokens: the single source of truth of Saggar.
  *
- * A token is a SPECIFICATION, never a hex: a hue, a chroma, and either an explicit lightness
- * (surfaces), a contrast constraint (anything that must be read), or a visibility constraint
- * (translucent tints). Hex values exist only in the generated files under themes/.
+ * A token is a SPECIFICATION, never a hex: a hue, a chroma, and a constraint — an explicit
+ * lightness (surfaces), a contrast target and floor (text), a visibility target (tints), or a
+ * place in the jointly optimized syntax group. Hex values exist only in the generated files.
  */
 import type { HueName, Variant } from './hues.ts';
 
@@ -19,29 +19,30 @@ export const THRESHOLD = {
   primaryText: 7,
   /** Syntax (comments included) and secondary text (WCAG 1.4.3, AA). */
   text: 4.5,
-  /** Non-text UI indicators: focus, cursor, icons (WCAG 1.4.11). */
+  /** Non-text UI indicators: focus, cursor, icons, input borders (WCAG 1.4.11). */
   nonText: 3,
 } as const;
 
 export type HueRef = HueName | 'neutral';
+/** Token names inside specs are plain strings (checked at resolve time) to keep types acyclic. */
+export type TokenRef = string;
 
-/** Explicit lightness. Used for backgrounds and decorative borders. */
+/**
+ * Where a color is drawn: a surface, or a stack of translucent tints over a surface
+ * (bottom → top). Contrast is checked against the composite of the whole stack, worst case
+ * over rounding.
+ */
+export type Backdrop = TokenRef | readonly [TokenRef, ...TokenRef[]];
+
+/** Explicit lightness. Backgrounds, decorative borders, exempt (disabled) text. */
 export interface SurfaceSpec {
   readonly kind: 'surface';
   readonly hue: HueRef;
   readonly C: number;
   readonly L: PerVariant<number>;
+  /** Why it has no contrast constraint, when it is used as text (WCAG exemptions). */
+  readonly exempt?: string;
 }
-
-/**
- * Where a text color is drawn: a surface, or a stack of translucent tints over a surface
- * (bottom → top), e.g. ['bg', 'line.highlight', 'selection'] = a selected word on the
- * cursor line. Contrast is checked against the composite of the whole stack.
- */
-export type Backdrop = TokenRef | readonly [TokenRef, ...TokenRef[]];
-
-/** Token names inside specs are plain strings (checked at resolve time) to keep types acyclic. */
-export type TokenRef = string;
 
 /** A color that must be read (or seen) against one or more backdrops. */
 export interface TextSpec {
@@ -49,61 +50,115 @@ export interface TextSpec {
   readonly hue: HueRef;
   /** Defaults to the hue's chroma (neutral: 0.012). The dark variant scales it down. */
   readonly C?: number;
-  /** Every backdrop the color appears on. The least favourable one decides. */
   readonly on: readonly Backdrop[];
-  /** Contrast the solver aims for (this is how the lightness hierarchy is expressed). */
+  /** Contrast the solver aims for. */
   readonly target: PerVariant<number>;
-  /** Hard floor, checked on the final hex against every backdrop. Never lowered silently. */
+  /** Hard floor on every backdrop. Never lowered silently. */
   readonly min: number;
-  /**
-   * Keep this lightness if it already meets `min` everywhere (e.g. the reference clay,
-   * L 0.672, already passes on the dark background and should not be pushed to the target).
-   */
+  /** Keep this lightness if it already meets `min` everywhere. */
   readonly preferL?: PerVariant<number>;
 }
 
 /**
- * A translucent tint (selection, current line). Its alpha is the SMALLEST that makes it
- * visible, i.e. ΔE_OK(composite, surface) ≥ `visibility`. Text that appears on it lists it
- * in its backdrops and adapts — so the tint never has to be faded to protect the text.
+ * A translucent tint. Alpha is the smallest that makes it visible: ΔE_OK(composite, surface)
+ * ≥ `visibility` in every listed vision. With `optimize`, hue/chroma/lightness are searched
+ * too: light themes keep the composite as light as possible, dark themes as dark as possible
+ * (but not below the surface) — visibility is paid in chroma, not in text contrast.
  */
 export interface TintSpec {
   readonly kind: 'tint';
-  /** Token whose color is used for the tint. */
-  readonly color: TokenRef;
-  /** Surface the visibility is measured on. */
   readonly on: TokenRef;
   readonly visibility: PerVariant<number>;
-  /** Guard rail (alpha byte) so a tint never becomes a block of color. */
   readonly maxAlpha: number;
+  /** Fixed color source (a surface token)… */
+  readonly color?: TokenRef;
+  /** …or a hue range to optimize over, in degrees [from, to] (wrapping allowed). */
+  readonly optimize?: PerVariant<readonly [number, number]>;
+  /** 'all' = normal + protanopia + deuteranopia + tritanopia. */
+  readonly visions: 'normal' | 'all';
+  /** A disabled tint has alpha 0 (used where a border replaces it). */
+  readonly enabled?: PerVariant<boolean>;
 }
 
-export type TokenSpec = SurfaceSpec | TextSpec | TintSpec;
+/**
+ * A member of the syntax group. The group is solved jointly (maximin on ΔE_OK across visions)
+ * inside the contrast range `SYNTAX.range`; `design` is where it starts and what ties are
+ * broken towards.
+ */
+export interface SyntaxSpec {
+  readonly kind: 'syntax';
+  readonly hue: HueRef;
+  readonly C: number;
+  /** Design contrast on the worst backdrop. */
+  readonly design: PerVariant<number>;
+  /** Stay within ΔE_OK ≤ SYNTAX.anchorDeltaE of the design color (used for clay). */
+  readonly anchored?: boolean;
+}
 
-/** Everywhere code is drawn in the editor (Phase 2 adds find matches, peek views, …). */
-const CODE_ON = [
+export type TokenSpec = SurfaceSpec | TextSpec | TintSpec | SyntaxSpec;
+
+/** Everywhere code is drawn in the editor. */
+export const CODE_ON = [
   'bg',
   'bg.raised',
   ['bg', 'line.highlight'],
   ['bg', 'selection'],
   ['bg', 'line.highlight', 'selection'],
+  ['bg', 'find.match'],
+  ['bg', 'diff.add'],
+  ['bg', 'diff.remove'],
 ] as const satisfies readonly Backdrop[];
-const UI_TEXT_ON = ['bg', 'bg.sunken', 'bg.raised'] as const satisfies readonly Backdrop[];
+const UI_ON = ['bg', 'bg.sunken', 'bg.raised'] as const satisfies readonly Backdrop[];
+const LIST_ON = [
+  ...UI_ON,
+  ['bg.sunken', 'list.active'],
+  ['bg.sunken', 'list.hover'],
+] as const satisfies readonly Backdrop[];
 
-/**
- * Syntax targets are provisional (Phase 2 assigns roles and tunes them). They are spread
- * between 4.5 and ~7 so that tokens differ in lightness too, not only in hue: lightness is
- * the channel that survives every color vision deficiency.
- */
+/** Global parameters of the syntax group. */
+export const SYNTAX = {
+  on: CODE_ON,
+  min: THRESHOLD.text,
+  /**
+   * Allowed contrast on the WORST backdrop: [min, cap]. The light cap is tight on purpose
+   * (Phase 2 decision): hierarchy is expressed with chroma and fontStyle, not by darkening.
+   */
+  range: { light: [4.5, 5.0], dark: [4.5, 7.5] } as const,
+  /** Chroma multipliers the optimizer may use, around each token's design chroma. */
+  chroma: [0.7, 0.85, 1, 1.15, 1.3] as const,
+  /** Clay stays recognizably clay. */
+  anchorDeltaE: 0.02,
+  /** Fixed colors that syntax must also be distinguishable from. */
+  alsoDistinctFrom: ['fg'] as const,
+} as const;
+
 export const TOKENS = {
   // ── surfaces ────────────────────────────────────────────────────────────────
-  bg: { kind: 'surface', hue: 'neutral', C: 0.005, L: { light: 0.982, dark: 0.215 } },
-  'bg.sunken': { kind: 'surface', hue: 'neutral', C: 0.006, L: { light: 0.962, dark: 0.19 } },
+  bg: {
+    kind: 'surface',
+    hue: 'neutral',
+    C: 0.005,
+    // Dark: lifted one step above the reference slate (L 0.191), on purpose. The reference
+    // becomes `bg.sunken` (sidebars, panels), so the editor sits one step above it and there is
+    // still a darker plane to separate from without going to near-black. A softer editor ground
+    // also lowers the fg/bg luminance ratio at the same fg (less glare/halation for long
+    // sessions — a design convention, not a measured claim).
+    L: { light: 0.982, dark: 0.215 },
+  },
+  'bg.sunken': { kind: 'surface', hue: 'neutral', C: 0.006, L: { light: 0.962, dark: 0.191 } },
   'bg.raised': { kind: 'surface', hue: 'neutral', C: 0.004, L: { light: 0.995, dark: 0.245 } },
   border: { kind: 'surface', hue: 'neutral', C: 0.008, L: { light: 0.905, dark: 0.3 } },
-  /** Pure color sources for tints (never drawn opaque). */
+  /** Current-line border (light variant uses a border instead of a tint). */
+  'line.border': { kind: 'surface', hue: 'neutral', C: 0.008, L: { light: 0.915, dark: 0.29 } },
+  'fg.disabled': {
+    kind: 'surface',
+    hue: 'neutral',
+    C: 0.01,
+    L: { light: 0.7, dark: 0.48 },
+    exempt: 'WCAG 1.4.3: text of inactive UI components has no contrast requirement',
+  },
+  /** Color sources for fixed tints (never drawn opaque). */
   'tint.neutral': { kind: 'surface', hue: 'neutral', C: 0.01, L: { light: 0.3, dark: 0.9 } },
-  'tint.blue': { kind: 'surface', hue: 'blue', C: 0.09, L: { light: 0.6, dark: 0.7 } },
 
   // ── tints ───────────────────────────────────────────────────────────────────
   'line.highlight': {
@@ -112,30 +167,93 @@ export const TOKENS = {
     on: 'bg',
     visibility: 0.015,
     maxAlpha: 0x20,
+    visions: 'all',
+    enabled: { light: false, dark: true },
   },
   selection: {
     kind: 'tint',
-    color: 'tint.blue',
     on: 'bg',
     visibility: 0.06,
     maxAlpha: 0x60,
+    visions: 'all',
+    // Light: warm "highlighter" (the free optimum is lime, 0.009 L better: see the report).
+    // Dark: blue/indigo, where chroma is almost free in luminance.
+    optimize: { light: [40, 110], dark: [200, 300] },
+  },
+  // Find matches: a light tint plus a clay border on the current match (clay = "where you are",
+  // like the cursor). A strong tint made it the binding backdrop for all syntax in light.
+  'find.match': {
+    kind: 'tint',
+    on: 'bg',
+    visibility: 0.03,
+    maxAlpha: 0x70,
+    visions: 'all',
+    optimize: { light: [300, 350], dark: [300, 350] },
+  },
+  'diff.add': {
+    kind: 'tint',
+    on: 'bg',
+    visibility: 0.04,
+    maxAlpha: 0x50,
+    visions: 'all',
+    // Not green: added = teal/blue side, removed = crimson. Separable under every CVD.
+    optimize: { light: [190, 230], dark: [190, 230] },
+  },
+  'diff.remove': {
+    kind: 'tint',
+    on: 'bg',
+    visibility: 0.04,
+    maxAlpha: 0x50,
+    visions: 'all',
+    optimize: { light: [10, 30], dark: [10, 30] },
+  },
+  'list.active': {
+    kind: 'tint',
+    color: 'tint.neutral',
+    on: 'bg.sunken',
+    visibility: 0.04,
+    maxAlpha: 0x40,
+    visions: 'all',
+  },
+  'list.hover': {
+    kind: 'tint',
+    color: 'tint.neutral',
+    on: 'bg.sunken',
+    visibility: 0.02,
+    maxAlpha: 0x30,
+    visions: 'all',
   },
 
   // ── text ────────────────────────────────────────────────────────────────────
   fg: {
     kind: 'text',
     hue: 'neutral',
-    on: [...UI_TEXT_ON, ...CODE_ON],
+    on: [...LIST_ON, ...CODE_ON],
     target: { light: 14, dark: 12 },
     min: THRESHOLD.primaryText,
   },
-  'fg.muted': { kind: 'text', hue: 'neutral', on: UI_TEXT_ON, target: 6, min: THRESHOLD.text },
+  /** Secondary text, also inside code (inlay hints, ghost text, line numbers). */
+  'fg.muted': {
+    kind: 'text',
+    hue: 'neutral',
+    on: [...LIST_ON, ...CODE_ON],
+    target: 6,
+    min: THRESHOLD.text,
+  },
+  /** Input borders, checkboxes: boundaries needed to identify a control (WCAG 1.4.11). */
+  'border.control': {
+    kind: 'text',
+    hue: 'neutral',
+    on: UI_ON,
+    target: THRESHOLD.nonText,
+    min: THRESHOLD.nonText,
+  },
 
-  // ── accent: clay is precious (cursor, focus, and 1–2 semantic roles) ─────────
+  // ── clay is precious: cursor, focus, primary button, and 1–2 syntax roles ────
   accent: {
     kind: 'text',
     hue: 'clay',
-    on: ['bg'],
+    on: ['bg', 'bg.sunken'],
     target: THRESHOLD.nonText,
     min: THRESHOLD.nonText,
     preferL: 0.672,
@@ -143,7 +261,7 @@ export const TOKENS = {
   focus: {
     kind: 'text',
     hue: 'clay',
-    on: [...UI_TEXT_ON, ['bg', 'line.highlight']],
+    on: [...UI_ON, ['bg', 'line.highlight'], ['bg', 'selection']],
     target: THRESHOLD.nonText,
     min: THRESHOLD.nonText,
     preferL: 0.672,
@@ -151,35 +269,93 @@ export const TOKENS = {
   'accent.fg': {
     kind: 'text',
     hue: 'clay',
-    on: UI_TEXT_ON,
+    on: UI_ON,
     target: THRESHOLD.text,
     min: THRESHOLD.text,
     preferL: 0.672,
   },
-
-  // ── status ──────────────────────────────────────────────────────────────────
-  error: { kind: 'text', hue: 'crimson', on: UI_TEXT_ON, target: 5, min: THRESHOLD.text },
-  warning: { kind: 'text', hue: 'ochre', on: UI_TEXT_ON, target: 5, min: THRESHOLD.text },
-  info: { kind: 'text', hue: 'blue', on: UI_TEXT_ON, target: 5, min: THRESHOLD.text },
-  success: { kind: 'text', hue: 'sage', on: UI_TEXT_ON, target: 5, min: THRESHOLD.text },
-
-  // ── syntax (≤ 6 hues + neutral comment) ─────────────────────────────────────
-  'syntax.comment': {
+  /** Text on the clay button: direction (dark or light) chosen by the solver. */
+  'button.fg': {
     kind: 'text',
     hue: 'neutral',
-    C: 0.02,
-    on: CODE_ON,
-    target: THRESHOLD.text,
+    on: ['accent'],
+    target: 6,
     min: THRESHOLD.text,
   },
-  'syntax.ochre': { kind: 'text', hue: 'ochre', on: CODE_ON, target: 4.6, min: THRESHOLD.text },
-  'syntax.clay': { kind: 'text', hue: 'clay', on: CODE_ON, target: 5, min: THRESHOLD.text },
-  'syntax.sage': { kind: 'text', hue: 'sage', on: CODE_ON, target: 5.6, min: THRESHOLD.text },
-  'syntax.plum': { kind: 'text', hue: 'plum', on: CODE_ON, target: 6.2, min: THRESHOLD.text },
-  'syntax.teal': { kind: 'text', hue: 'teal', on: CODE_ON, target: 6.8, min: THRESHOLD.text },
-  'syntax.blue': { kind: 'text', hue: 'blue', on: CODE_ON, target: 7.4, min: THRESHOLD.text },
+
+  // ── status & decorations (UI text, 4.5:1 on every UI surface) ────────────────
+  error: { kind: 'text', hue: 'crimson', on: LIST_ON, target: 5, min: THRESHOLD.text },
+  warning: { kind: 'text', hue: 'amber', on: LIST_ON, target: 5, min: THRESHOLD.text },
+  info: { kind: 'text', hue: 'blue', on: LIST_ON, target: 5, min: THRESHOLD.text },
+  success: { kind: 'text', hue: 'sage', on: LIST_ON, target: 5, min: THRESHOLD.text },
+  hint: { kind: 'text', hue: 'teal', on: LIST_ON, target: 5, min: THRESHOLD.text },
+  special: { kind: 'text', hue: 'plum', on: LIST_ON, target: 5, min: THRESHOLD.text },
+
+  // ── terminal ANSI (text on the panel surface) ──────────────────────────────
+  'ansi.red': { kind: 'text', hue: 'crimson', on: ['bg.sunken'], target: 5, min: THRESHOLD.text },
+  'ansi.green': { kind: 'text', hue: 'sage', on: ['bg.sunken'], target: 5, min: THRESHOLD.text },
+  'ansi.yellow': { kind: 'text', hue: 'amber', on: ['bg.sunken'], target: 5, min: THRESHOLD.text },
+  'ansi.blue': { kind: 'text', hue: 'blue', on: ['bg.sunken'], target: 5, min: THRESHOLD.text },
+  'ansi.magenta': { kind: 'text', hue: 'plum', on: ['bg.sunken'], target: 5, min: THRESHOLD.text },
+  'ansi.cyan': { kind: 'text', hue: 'teal', on: ['bg.sunken'], target: 5, min: THRESHOLD.text },
+  'ansi.brightRed': {
+    kind: 'text',
+    hue: 'crimson',
+    on: ['bg.sunken'],
+    target: 8,
+    min: THRESHOLD.text,
+  },
+  'ansi.brightGreen': {
+    kind: 'text',
+    hue: 'sage',
+    on: ['bg.sunken'],
+    target: 8,
+    min: THRESHOLD.text,
+  },
+  'ansi.brightYellow': {
+    kind: 'text',
+    hue: 'amber',
+    on: ['bg.sunken'],
+    target: 8,
+    min: THRESHOLD.text,
+  },
+  'ansi.brightBlue': {
+    kind: 'text',
+    hue: 'blue',
+    on: ['bg.sunken'],
+    target: 8,
+    min: THRESHOLD.text,
+  },
+  'ansi.brightMagenta': {
+    kind: 'text',
+    hue: 'plum',
+    on: ['bg.sunken'],
+    target: 8,
+    min: THRESHOLD.text,
+  },
+  'ansi.brightCyan': {
+    kind: 'text',
+    hue: 'teal',
+    on: ['bg.sunken'],
+    target: 8,
+    min: THRESHOLD.text,
+  },
+
+  // ── syntax group (5 hues + neutral comment), solved jointly ──────────────────
+  'syntax.comment': { kind: 'syntax', hue: 'neutral', C: 0.02, design: 4.5 },
+  'syntax.clay': {
+    kind: 'syntax',
+    hue: 'clay',
+    C: 0.131,
+    design: { light: 4.75, dark: 5.2 },
+    anchored: true,
+  },
+  'syntax.sage': { kind: 'syntax', hue: 'sage', C: 0.09, design: { light: 4.75, dark: 5.8 } },
+  'syntax.plum': { kind: 'syntax', hue: 'plum', C: 0.09, design: { light: 4.75, dark: 6.0 } },
+  'syntax.teal': { kind: 'syntax', hue: 'teal', C: 0.075, design: { light: 4.75, dark: 6.4 } },
+  'syntax.blue': { kind: 'syntax', hue: 'blue', C: 0.09, design: { light: 4.75, dark: 7.0 } },
 } as const satisfies Record<string, TokenSpec>;
 
 export type TokenName = keyof typeof TOKENS;
 export const TOKEN_NAMES = Object.keys(TOKENS) as TokenName[];
-export const SYNTAX_TOKENS = TOKEN_NAMES.filter((n) => n.startsWith('syntax.'));
+export const SYNTAX_TOKENS = TOKEN_NAMES.filter((n) => TOKENS[n].kind === 'syntax');

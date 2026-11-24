@@ -5,6 +5,7 @@
 import {
   bytesToHex,
   compositeStack,
+  deltaEOK,
   deltaEOKHex,
   directionAgainst,
   directionalContrast,
@@ -12,25 +13,35 @@ import {
   gamutMap,
   hexToOklch,
   InfeasibleError,
+  L_FLOOR,
+  maximin,
   minAlphaForVisibility,
+  optimizeTint,
   parseHex,
   quantize,
   relativeLuminance,
+  seenAs,
   solveLightness,
   toHex,
   withAlpha,
   type Direction,
   type Layer,
+  type Oklab,
   type Oklch,
+  type Vision,
 } from '../engine/index.ts';
-import { chromaFor, DARK_CHROMA_SCALE, HUES, NEUTRAL_HUE, type Variant } from './hues.ts';
+import { MIN_DELTA_E } from './distinguish.ts';
+import { DARK_CHROMA_SCALE, HUES, NEUTRAL_HUE, chromaFor, type Variant } from './hues.ts';
 import {
   pick,
+  SYNTAX,
+  SYNTAX_TOKENS,
   TOKEN_NAMES,
   TOKENS,
   type Backdrop,
   type HueRef,
   type SurfaceSpec,
+  type SyntaxSpec,
   type TextSpec,
   type TintSpec,
   type TokenName,
@@ -40,6 +51,12 @@ import {
 const NEUTRAL_TEXT_CHROMA = 0.012;
 /** Retry step of the quantization rule (OKLCH lightness units). */
 const QUANTIZE_STEP = 0.001;
+export const ALL_VISIONS: readonly Vision[] = [
+  'normal',
+  'protanopia',
+  'deuteranopia',
+  'tritanopia',
+];
 
 export interface ContrastCheck {
   /** Backdrop label, e.g. "bg" or "bg+line.highlight+selection". */
@@ -55,32 +72,39 @@ export interface ResolvedToken {
   readonly kind: TokenSpec['kind'];
   /** `#rrggbb`, or `#rrggbbaa` for tints. */
   readonly hex: string;
-  /** Requested color after gamut mapping (surfaces and text). */
+  /** Requested color after gamut mapping (where applicable). */
   readonly ideal?: Oklch;
   /** What the opaque part of the hex actually is. */
   readonly actual: Oklch;
-  /** Chroma requested by the spec, to report chroma lost to the gamut. */
   readonly requestedC?: number;
   readonly checks: readonly ContrastCheck[];
-  /** Tints only: alpha byte and the ΔE_OK it achieves against its surface. */
+  /** Tints: alpha byte, ΔE_OK achieved (worst vision) and the composite on its surface. */
   readonly alpha?: number;
   readonly visibility?: number;
-  /** How the value was obtained, for the report. */
+  readonly composite?: string;
   readonly how: string;
 }
 
-export type Palette = Readonly<Record<TokenName, ResolvedToken>>;
+export interface SyntaxReport {
+  readonly minRatio: number;
+  readonly active: { readonly a: string; readonly b: string; readonly vision: string };
+  readonly range: readonly [number, number];
+  readonly passes: number;
+}
+
+export interface Palette {
+  readonly variant: Variant;
+  readonly tokens: Readonly<Record<TokenName, ResolvedToken>>;
+  readonly syntax: SyntaxReport;
+}
 
 const isTokenName = (n: string): n is TokenName => n in TOKENS;
-
 function assertToken(n: string, from: string): TokenName {
   if (!isTokenName(n)) throw new Error(`${from}: unknown token "${n}"`);
   return n;
 }
 
-function hueOf(ref: HueRef): number {
-  return ref === 'neutral' ? NEUTRAL_HUE : HUES[ref].h;
-}
+const hueOf = (ref: HueRef): number => (ref === 'neutral' ? NEUTRAL_HUE : HUES[ref].h);
 
 function chromaOf(ref: HueRef, explicit: number | undefined, variant: Variant): number {
   const scale = variant === 'dark' ? DARK_CHROMA_SCALE : 1;
@@ -89,16 +113,38 @@ function chromaOf(ref: HueRef, explicit: number | undefined, variant: Variant): 
   return chromaFor(HUES[ref], variant);
 }
 
-/** A backdrop reduced to numbers: a representative hex and every rounding of it. */
 interface ResolvedBackdrop {
   readonly label: string;
   readonly hex: string;
   readonly candidates: readonly string[];
 }
 
-export function resolvePalette(variant: Variant): Palette {
+export interface ResolveOptions {
+  /** Override the light/dark syntax contrast range (used by the frontier report). */
+  readonly syntaxRange?: readonly [number, number];
+  /** Override whether the current-line tint is used (else its spec decides). */
+  readonly lineTint?: boolean;
+  /** Syntax tokens left out of the joint optimization (a direction's choice). */
+  readonly exclude?: readonly TokenName[];
+  /** Clay anchor tolerance (ΔE_OK); defaults to SYNTAX.anchorDeltaE. */
+  readonly anchorDeltaE?: number;
+}
+
+const cache = new Map<string, Palette>();
+
+export function resolvePalette(variant: Variant, opts: ResolveOptions = {}): Palette {
+  const key = JSON.stringify([variant, opts]);
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const p = resolveUncached(variant, opts);
+  cache.set(key, p);
+  return p;
+}
+
+function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
   const done = new Map<TokenName, ResolvedToken>();
   const visiting = new Set<TokenName>();
+  let syntaxReport: SyntaxReport | undefined;
 
   const get = (name: TokenName): ResolvedToken => {
     const hit = done.get(name);
@@ -106,31 +152,36 @@ export function resolvePalette(variant: Variant): Palette {
     if (visiting.has(name)) throw new Error(`Cycle in token graph at ${name}`);
     visiting.add(name);
     const spec: TokenSpec = TOKENS[name];
-    const r =
-      spec.kind === 'surface'
-        ? surface(name, spec)
-        : spec.kind === 'tint'
-          ? tint(name, spec)
-          : text(name, spec);
+    if (spec.kind === 'syntax') {
+      solveSyntaxGroup();
+    } else {
+      done.set(
+        name,
+        spec.kind === 'surface'
+          ? surface(name, spec)
+          : spec.kind === 'tint'
+            ? tint(name, spec)
+            : text(name, spec),
+      );
+    }
     visiting.delete(name);
-    done.set(name, r);
-    return r;
+    return done.get(name)!;
   };
 
   const backdrop = (b: Backdrop, from: string): ResolvedBackdrop => {
     const [first, ...rest] = typeof b === 'string' ? [b] : b;
     const base = get(assertToken(first, from));
-    if (base.kind !== 'surface') throw new Error(`${from}: backdrop must start with a surface`);
+    if (base.kind === 'tint') throw new Error(`${from}: backdrop must start with an opaque color`);
     const layers: Layer[] = rest.map((n) => {
       const t = get(assertToken(n, from));
-      if (t.kind !== 'tint' || t.alpha === undefined) {
+      if (t.kind !== 'tint' || t.alpha === undefined)
         throw new Error(`${from}: "${n}" is not a tint`);
-      }
       return { hex: t.hex.slice(0, 7), alphaByte: t.alpha };
     });
     const label = [first, ...rest].join('+');
-    if (layers.length === 0) return { label, hex: base.hex, candidates: [base.hex] };
-    const mixed = compositeStack(base.hex, layers);
+    const live = layers.filter((l) => l.alphaByte > 0);
+    if (live.length === 0) return { label, hex: base.hex, candidates: [base.hex] };
+    const mixed = compositeStack(base.hex, live);
     return { label, hex: toHex(mixed), candidates: floorCeilCandidates(mixed).map(bytesToHex) };
   };
 
@@ -148,41 +199,89 @@ export function resolvePalette(variant: Variant): Palette {
       ideal,
       actual: hexToOklch(q.hex),
       checks: [],
-      how: 'explicit L',
+      how: spec.exempt ? `explicit L (exempt: ${spec.exempt})` : 'explicit L',
     };
   };
 
   const tint = (name: TokenName, spec: TintSpec): ResolvedToken => {
-    const color = get(assertToken(spec.color, name));
     const base = get(assertToken(spec.on, name));
+    const enabled =
+      name === 'line.highlight' && opts.lineTint !== undefined
+        ? opts.lineTint
+        : pick(spec.enabled ?? true, variant);
+    const visions: readonly Vision[] = spec.visions === 'all' ? ALL_VISIONS : ['normal'];
     const visibility = pick(spec.visibility, variant);
-    const k = minAlphaForVisibility(color.hex, base.hex, visibility);
-    if (k < 0 || k > spec.maxAlpha) {
-      throw new InfeasibleError(
-        `${name}: visibility ΔE ${visibility} on ${spec.on} needs alpha ${k}, above the cap ${spec.maxAlpha}`,
-      );
+    if (!enabled) {
+      const src = spec.color ? get(assertToken(spec.color, name)).hex : base.hex;
+      return {
+        name,
+        kind: 'tint',
+        hex: withAlpha(src, 0),
+        actual: hexToOklch(src),
+        checks: [],
+        alpha: 0,
+        visibility: 0,
+        composite: base.hex,
+        how: 'disabled in this variant',
+      };
     }
-    const hex = withAlpha(color.hex, k);
-    const achieved = deltaEOKHex(
-      toHex(compositeStack(base.hex, [{ hex: color.hex, alphaByte: k }])),
-      base.hex,
+    let colorHex: string;
+    let k: number;
+    let how: string;
+    if (spec.optimize) {
+      const [from, to] = pick(spec.optimize, variant);
+      const hues: number[] = [];
+      for (let h = from; h <= to; h += 2) hues.push(h);
+      const r = optimizeTint({
+        base: base.hex,
+        deltaE: visibility,
+        visions,
+        objective: variant === 'light' ? 'maxY' : 'minY',
+        maxAlpha: spec.maxAlpha,
+        hues,
+      });
+      colorHex = r.tintHex;
+      k = r.alpha;
+      how = `optimized in h ${from}–${to}: h ${r.tint.h.toFixed(0)}, α ${k}/255, limited by ${r.limitingVision}`;
+    } else {
+      colorHex = get(assertToken(spec.color!, name)).hex;
+      k = Math.max(
+        ...visions.map(
+          (v) =>
+            v === 'normal'
+              ? minAlphaForVisibility(colorHex, base.hex, visibility)
+              : minAlphaForVisibility(colorHex, base.hex, visibility), // neutral tints: CVD-invariant
+        ),
+      );
+      if (k < 0 || k > spec.maxAlpha) {
+        throw new InfeasibleError(
+          `${name}: visibility ${visibility} needs alpha ${k} > ${spec.maxAlpha}`,
+        );
+      }
+      how = `smallest alpha with ΔE_OK ≥ ${visibility}: ${k}/255`;
+    }
+    const compositeHex = toHex(compositeStack(base.hex, [{ hex: colorHex, alphaByte: k }]));
+    const achieved = Math.min(
+      ...visions.map((v) =>
+        deltaEOK(seenAs(parseHex(compositeHex), v), seenAs(parseHex(base.hex), v)),
+      ),
     );
     return {
       name,
       kind: 'tint',
-      hex,
-      actual: color.actual,
+      hex: withAlpha(colorHex, k),
+      actual: hexToOklch(colorHex),
       checks: [],
       alpha: k,
       visibility: achieved,
-      how: `smallest alpha with ΔE_OK ≥ ${visibility} on ${spec.on}: ${k}/255`,
+      composite: compositeHex,
+      how,
     };
   };
 
-  const text = (name: TokenName, spec: TextSpec): ResolvedToken => {
-    const backdrops = spec.on.map((b) => backdrop(b, name));
-    const h = hueOf(spec.hue);
-    const C = chromaOf(spec.hue, spec.C, variant);
+  /** Shared machinery for anything that must be readable on a set of backdrops. */
+  const readable = (name: string, on: readonly Backdrop[], min: number) => {
+    const backdrops = on.map((b) => backdrop(b, name));
     const dir: Direction = directionAgainst(backdrops[0]!.hex);
     for (const b of backdrops) {
       if (directionAgainst(b.hex) !== dir) {
@@ -197,20 +296,49 @@ export function resolvePalette(variant: Variant): Palette {
         ...b.candidates.map((c) => directionalContrast(y, relativeLuminance(parseHex(c)), dir)),
       );
     };
-    const passesAll = (hex: string): boolean => backdrops.every((b) => worst(hex, b) >= spec.min);
+    const worstAll = (hex: string): number => Math.min(...backdrops.map((b) => worst(hex, b)));
+    const passesAll = (hex: string): boolean => worstAll(hex) >= min;
+    /** L for a target on the least favourable backdrop. */
+    let capped = false;
+    const solveL = (h: number, C: number, target: number): { L: number; decisive: string } => {
+      // `target` is an aim; if it is out of reach, take the most extreme lightness. `min` is
+      // still enforced by quantize() below, which throws if even that is not enough.
+      const Ls = backdrops.map((b) => {
+        try {
+          return solveLightness({ h, C, against: b.hex, target, direction: dir });
+        } catch (e) {
+          if (!(e instanceof InfeasibleError)) throw e;
+          capped = true;
+          return dir === 'darker' ? L_FLOOR : 1;
+        }
+      });
+      const L = dir === 'darker' ? Math.min(...Ls) : Math.max(...Ls);
+      return { L, decisive: backdrops[Ls.indexOf(L)]!.label };
+    };
+    const checks = (hex: string): ContrastCheck[] =>
+      backdrops.map((b) => {
+        const contrast = worst(hex, b);
+        return { against: b.label, contrast, min, pass: contrast >= min };
+      });
+    const step = dir === 'darker' ? -QUANTIZE_STEP : QUANTIZE_STEP;
+    return { backdrops, dir, worstAll, passesAll, solveL, checks, step, wasCapped: () => capped };
+  };
 
+  const text = (name: TokenName, spec: TextSpec): ResolvedToken => {
+    const r = readable(name, spec.on, spec.min);
+    const h = hueOf(spec.hue);
+    const C = chromaOf(spec.hue, spec.C, variant);
     const preferL = spec.preferL === undefined ? undefined : pick(spec.preferL, variant);
     const preferredPasses = (): boolean => {
       if (preferL === undefined) return false;
       try {
-        quantize({ L: preferL, C, h }, { accept: passesAll, step: 0, maxSteps: 0 });
+        quantize({ L: preferL, C, h }, { accept: r.passesAll, step: 0, maxSteps: 0 });
         return true;
       } catch (e) {
         if (e instanceof InfeasibleError) return false;
         throw e;
       }
     };
-
     let L: number;
     let how: string;
     if (preferL !== undefined && preferredPasses()) {
@@ -218,23 +346,14 @@ export function resolvePalette(variant: Variant): Palette {
       how = `kept preferred L ${preferL}`;
     } else {
       const target = pick(spec.target, variant);
-      // The least favourable backdrop is the one that needs the most extreme L.
-      const Ls = backdrops.map((b) =>
-        solveLightness({ h, C, against: b.hex, target, direction: dir }),
-      );
-      L = dir === 'darker' ? Math.min(...Ls) : Math.max(...Ls);
-      const decisive = backdrops[Ls.indexOf(L)]!.label;
-      how = `solved L for ${target}:1 on ${decisive}`;
+      const s = r.solveL(h, C, target);
+      L = s.L;
+      how = r.wasCapped()
+        ? `target ${target}:1 unreachable, most extreme L used (${r.dir} text)`
+        : `solved L for ${target}:1 on ${s.decisive} (${r.dir} text)`;
     }
-    const q = quantize(
-      { L, C, h },
-      { accept: passesAll, step: dir === 'darker' ? -QUANTIZE_STEP : QUANTIZE_STEP },
-    );
+    const q = quantize({ L, C, h }, { accept: r.passesAll, step: r.step });
     if (q.steps > 0) how += `, +${q.steps} quantization step(s)`;
-    const checks = backdrops.map((b) => {
-      const contrast = worst(q.hex, b);
-      return { against: b.label, contrast, min: spec.min, pass: contrast >= spec.min };
-    });
     return {
       name,
       kind: 'text',
@@ -242,10 +361,137 @@ export function resolvePalette(variant: Variant): Palette {
       ideal: q.ideal,
       actual: hexToOklch(q.hex),
       requestedC: C,
-      checks,
+      checks: r.checks(q.hex),
       how,
     };
   };
 
-  return Object.fromEntries(TOKEN_NAMES.map((n) => [n, get(n)])) as Palette;
+  /**
+   * The syntax group: candidates on a grid of (contrast in range) × (chroma multipliers),
+   * each quantized with the usual rule; then maximin of the smallest normalized ΔE_OK
+   * (ΔE / MIN_DELTA_E[vision]) over all pairs and visions, ties → closest to design L.
+   */
+  const solveSyntaxGroup = (): void => {
+    const [lo, hi] = opts.syntaxRange ?? SYNTAX.range[variant];
+    const r = readable('syntax', SYNTAX.on, SYNTAX.min);
+    interface Cand {
+      readonly hex: string;
+      readonly L: number;
+      readonly C: number;
+      readonly seen: readonly Oklab[];
+    }
+    const seenAll = (hex: string): Oklab[] => ALL_VISIONS.map((v) => seenAs(parseHex(hex), v));
+    const members = SYNTAX_TOKENS.filter((n) => !(opts.exclude ?? []).includes(n));
+    const anchorDeltaE = opts.anchorDeltaE ?? SYNTAX.anchorDeltaE;
+    // Excluded members still get a color (their design value), but take no part in the group.
+    for (const name of SYNTAX_TOKENS.filter((n) => !members.includes(n))) {
+      const spec = TOKENS[name] as SyntaxSpec;
+      const h = hueOf(spec.hue);
+      const C0 = chromaOf(spec.hue, spec.C, variant);
+      const q = quantize(
+        { L: r.solveL(h, C0, pick(spec.design, variant)).L, C: C0, h },
+        { accept: r.passesAll, step: r.step },
+      );
+      done.set(name, {
+        name,
+        kind: 'syntax',
+        hex: q.hex,
+        actual: hexToOklch(q.hex),
+        requestedC: C0,
+        checks: r.checks(q.hex),
+        how: 'excluded from the syntax group (design value, not used by roles)',
+      });
+    }
+    const items = members.map((name) => {
+      const spec = TOKENS[name] as SyntaxSpec;
+      const h = hueOf(spec.hue);
+      const C0 = chromaOf(spec.hue, spec.C, variant);
+      const designL = r.solveL(h, C0, pick(spec.design, variant)).L;
+      const design = quantize({ L: designL, C: C0, h }, { accept: r.passesAll, step: r.step });
+      const opts2 = new Map<string, Cand>();
+      // Fixed 0.1 step in contrast: grids for nested ranges are nested, so widening the range
+      // can only add candidates.
+      const steps = Math.round((hi - lo) / 0.1);
+      for (let i = 0; i <= steps; i++) {
+        const target = lo + i * 0.1;
+        for (const m of SYNTAX.chroma) {
+          const C = C0 * m;
+          const L = r.solveL(h, C, target).L;
+          const q = quantize({ L, C, h }, { accept: r.passesAll, step: r.step });
+          if (r.worstAll(q.hex) > hi + 0.05) continue; // quantization pushed it past the cap
+          if (spec.anchored && deltaEOKHex(q.hex, design.hex) > anchorDeltaE) continue;
+          if (!opts2.has(q.hex)) {
+            const actual = hexToOklch(q.hex);
+            opts2.set(q.hex, { hex: q.hex, L: actual.L, C: actual.C, seen: seenAll(q.hex) });
+          }
+        }
+      }
+      if (!opts2.has(design.hex)) {
+        const actual = hexToOklch(design.hex);
+        opts2.set(design.hex, {
+          hex: design.hex,
+          L: actual.L,
+          C: actual.C,
+          seen: seenAll(design.hex),
+        });
+      }
+      const options = [...opts2.values()].sort((a, b) => (a.hex < b.hex ? -1 : 1));
+      const designIdx = options.findIndex((o) => o.hex === design.hex);
+      const designLab = hexToOklch(design.hex);
+      return {
+        id: name as string,
+        options,
+        design: designIdx,
+        cost: (o: Cand) => (o.L - designLab.L) ** 2 + (o.C - designLab.C) ** 2,
+      };
+    });
+    // Fixed colors syntax must also differ from.
+    for (const f of SYNTAX.alsoDistinctFrom) {
+      const hex = get(f).hex;
+      const actual = hexToOklch(hex);
+      items.push({
+        id: f,
+        options: [{ hex, L: actual.L, C: actual.C, seen: seenAll(hex) }],
+        design: 0,
+        cost: () => 0,
+      });
+    }
+    const result = maximin(items, (a, b) => {
+      let value = Infinity;
+      let label = '';
+      ALL_VISIONS.forEach((v, i) => {
+        const ratio = deltaEOK(a.seen[i]!, b.seen[i]!) / MIN_DELTA_E[v];
+        if (ratio < value) {
+          value = ratio;
+          label = v;
+        }
+      });
+      return { value, label };
+    });
+    result.choice.forEach((c, i) => {
+      const name = items[i]!.id;
+      if (!isTokenName(name) || TOKENS[name].kind !== 'syntax') return;
+      done.set(name, {
+        name,
+        kind: 'syntax',
+        hex: c.hex,
+        actual: hexToOklch(c.hex),
+        requestedC: c.C,
+        checks: r.checks(c.hex),
+        how: `syntax maximin in [${lo}, ${hi}]`,
+      });
+    });
+    syntaxReport = {
+      minRatio: result.min,
+      active: { a: result.active.a, b: result.active.b, vision: result.active.label },
+      range: [lo, hi],
+      passes: result.passes,
+    };
+  };
+
+  const tokens = Object.fromEntries(TOKEN_NAMES.map((n) => [n, get(n)])) as Record<
+    TokenName,
+    ResolvedToken
+  >;
+  return { variant, tokens, syntax: syntaxReport! };
 }

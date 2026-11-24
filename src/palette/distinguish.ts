@@ -46,8 +46,8 @@ export function pairwise(palette: Palette, tokens: readonly TokenName[]): PairDi
         const a = tokens[i]!;
         const b = tokens[j]!;
         const deltaE = deltaEOKHex(
-          simulate(palette[a].hex, vision),
-          simulate(palette[b].hex, vision),
+          simulate(palette.tokens[a].hex, vision),
+          simulate(palette.tokens[b].hex, vision),
         );
         out.push({ a, b, vision, deltaE, pass: deltaE >= MIN_DELTA_E[vision] });
       }

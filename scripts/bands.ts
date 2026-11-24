@@ -62,7 +62,7 @@ function bar(lo: number, hi: number, mark: number, bgL: number): string {
 const fmt = (x: number): string => x.toFixed(3);
 
 for (const variant of VARIANTS) {
-  const bgToken = resolvePalette(variant).bg;
+  const bgToken = resolvePalette(variant).tokens.bg;
   const bg = bgToken.hex;
   const bgSpec = { L: bgToken.actual.L };
   const dir = directionAgainst(bg);
