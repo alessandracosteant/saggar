@@ -1,0 +1,10 @@
+:root {
+  --bg: #faf9f5;
+  --clay: oklch(0.672 0.131 38.8);
+}
+.swatch:hover > span::after {
+  content: "✓";
+  margin-inline: 0.5rem !important;
+  color: var(--clay);
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1917; } }
