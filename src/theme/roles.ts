@@ -94,20 +94,25 @@ export const SCOPES: Record<Role, readonly string[]> = {
     'meta.function-call entity.name.function',
     'variable.function',
   ],
+  // Declarations only. Descendant selectors match ANY ancestor, so a generic
+  // `meta.function entity.name.function` would also catch every call inside a TypeScript
+  // function body (all of it is under meta.function.ts). Hence language-specific parents,
+  // and suffixes (.alias, .struct, .enum) that grammars reserve for declared names.
+  // test/theme/scopes.test.ts checks declarations AND calls/uses with the real grammars.
   declaration: [
     'meta.definition.function entity.name.function',
     'meta.definition.method entity.name.function',
-    'meta.function entity.name.function',
     'meta.function.definition entity.name.function',
-    'meta.function.declaration entity.name.function',
+    'meta.function.python entity.name.function',
+    'meta.function.lua entity.name.function',
+    'meta.function.luau entity.name.function',
     'entity.name.function.definition',
-    'meta.class entity.name.type.class',
-    'meta.class entity.name.class',
-    'meta.interface entity.name.type.interface',
-    'meta.type.declaration entity.name.type',
-    'meta.struct entity.name.type',
-    'meta.enum entity.name.type',
-    'entity.name.type.class.python',
+    'entity.name.type.class',
+    'entity.name.class',
+    'entity.name.type.interface',
+    'entity.name.type.alias',
+    'entity.name.type.struct',
+    'entity.name.type.enum',
   ],
   type: [
     'entity.name.type',
