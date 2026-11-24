@@ -239,6 +239,10 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
         objective: variant === 'light' ? 'maxY' : 'minY',
         maxAlpha: spec.maxAlpha,
         hues,
+        avoid: (spec.distinctFrom ?? []).map((x) => ({
+          composite: get(assertToken(x.token, name)).composite!,
+          deltaE: x.deltaE,
+        })),
       });
       colorHex = r.tintHex;
       k = r.alpha;

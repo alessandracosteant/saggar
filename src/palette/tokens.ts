@@ -78,6 +78,8 @@ export interface TintSpec {
   readonly visions: 'normal' | 'all';
   /** A disabled tint has alpha 0 (used where a border replaces it). */
   readonly enabled?: PerVariant<boolean>;
+  /** Composites (of other tints on the same surface) this one must stay distinct from. */
+  readonly distinctFrom?: readonly { readonly token: TokenRef; readonly deltaE: number }[];
 }
 
 /**
@@ -206,6 +208,8 @@ export const TOKENS = {
     maxAlpha: 0x50,
     visions: 'all',
     optimize: { light: [10, 30], dark: [10, 30] },
+    // "Removed" must never look like "added", for anyone.
+    distinctFrom: [{ token: 'diff.add', deltaE: 0.04 }],
   },
   'list.active': {
     kind: 'tint',

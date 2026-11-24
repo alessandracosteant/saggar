@@ -40,6 +40,11 @@ export interface TintSearch {
   readonly maxAlpha: number;
   /** Restrict hues (degrees). Defaults to the full circle. */
   readonly hues?: readonly number[];
+  /**
+   * Composites this tint must stay distinct from (ΔE_OK ≥ deltaE in every vision, worst case
+   * over rounding) — e.g. "removed" must not look like "added".
+   */
+  readonly avoid?: readonly { readonly composite: string; readonly deltaE: number }[];
 }
 
 export interface TintResult {
@@ -118,8 +123,20 @@ function evaluateTint(
   const tintHex = toHex(fromLinear(oklchToLinear(gamutMap(tint))));
   const tintRgb = parseHex(tintHex);
   const yBase = relativeLuminance(baseRgb);
-  const k = minVisibleAlpha(tintHex, toHex(baseRgb), s.deltaE, s.visions, s.maxAlpha);
+  let k = minVisibleAlpha(tintHex, toHex(baseRgb), s.deltaE, s.visions, s.maxAlpha);
   if (k < 0) return undefined;
+  // Distinctness from other composites: raise alpha until satisfied (or give up).
+  const avoidSeen = (s.avoid ?? []).map((a) => ({
+    deltaE: a.deltaE,
+    seen: s.visions.map((v) => seenAs(parseHex(a.composite), v)),
+  }));
+  const distinct = (alpha: number): boolean => {
+    const cands = floorCeilCandidates(composite(tintRgb, alpha / 255, baseRgb)).map(bytesToSrgb);
+    return avoidSeen.every((a) =>
+      cands.every((c) => s.visions.every((v, i) => deltaEOK(seenAs(c, v), a.seen[i]!) >= a.deltaE)),
+    );
+  };
+  while (avoidSeen.length && !distinct(k)) if (++k > s.maxAlpha) return undefined;
   const { worst, limiting, cands, mixed } = worstDeltaE(tintRgb, k, baseRgb, s, baseSeen);
   const ys = cands.map(relativeLuminance);
   // The text-limiting luminance: for dark text (maxY) the darkest rounding, for light text

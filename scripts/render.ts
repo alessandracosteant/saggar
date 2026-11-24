@@ -59,11 +59,10 @@ export async function renderSvg(
   lang: string,
   title: string,
 ): Promise<string> {
-  const hl = await createHighlighter({
-    themes: [{ ...(theme as unknown as ThemeRegistrationRaw), name: 'x' }],
-    langs: [lang],
-  });
-  const lines = hl.codeToTokensBase(code, { lang: lang as 'typescript', theme: 'x' });
+  const reg = { ...(theme as unknown as ThemeRegistrationRaw), name: 'x' };
+  const hl = await createHighlighter({ themes: [reg], langs: [lang] });
+  const lines = hl.codeToTokensBase(code, { lang: lang as 'typescript', theme: reg });
+  hl.dispose();
   const bg = theme.colors['editor.background']!;
   const width = Math.ceil(
     PAD * 2 + 48 + CHAR_W * Math.max(...code.split('\n').map((l) => l.length)),
