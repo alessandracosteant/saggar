@@ -43,9 +43,3 @@ export type HueName = keyof typeof HUES;
 export function chromaFor(hue: Hue, variant: Variant): number {
   return variant === 'dark' ? hue.C * DARK_CHROMA_SCALE : hue.C;
 }
-
-/** Background lightness per variant (provisional; Phase 2 may tune the dark one). */
-export const BACKGROUND = {
-  light: { L: 0.982, C: 0.005, h: NEUTRAL_HUE }, // ivory
-  dark: { L: 0.215, C: 0.0045, h: NEUTRAL_HUE }, // slate, lifted from 0.191 to reduce halation
-} as const;

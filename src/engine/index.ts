@@ -39,10 +39,13 @@ export {
 export { deltaEOK, deltaEOKHex } from './difference.ts';
 export {
   composite,
+  compositeStack,
   maxAlphaByte,
+  minAlphaForVisibility,
   withAlpha,
   worstContrastOverComposite,
   type AlphaRequirement,
+  type Layer,
 } from './alpha.ts';
 export { DEFICIENCIES, MACHADO_2009, simulateHex, simulateLinear, type Deficiency } from './cvd.ts';
 export {

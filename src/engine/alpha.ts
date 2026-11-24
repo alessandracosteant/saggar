@@ -1,5 +1,7 @@
 import { contrastRatio } from './contrast.ts';
-import { floorCeilCandidates, bytesToSrgb, parseHex, toHex } from './srgb.ts';
+import { deltaEOK } from './difference.ts';
+import { hexToOklab } from './oklab.ts';
+import { bytesToHex, bytesToSrgb, floorCeilCandidates, parseHex, toHex } from './srgb.ts';
 import type { Srgb } from './types.ts';
 
 /**
@@ -34,6 +36,37 @@ export function worstContrastOverComposite(
   return Math.min(
     ...floorCeilCandidates(mixed).map((bytes) => contrastRatio(textRgb, bytesToSrgb(bytes))),
   );
+}
+
+/** A translucent layer: an opaque color and an 8-bit alpha. */
+export interface Layer {
+  readonly hex: string;
+  readonly alphaByte: number;
+}
+
+/** Composite a stack of layers (bottom → top) over an opaque base, in encoded sRGB. */
+export function compositeStack(base: string, layers: readonly Layer[]): Srgb {
+  return layers.reduce<Srgb>(
+    (under, l) => composite(parseHex(l.hex), l.alphaByte / 255, under),
+    parseHex(base),
+  );
+}
+
+/**
+ * Smallest alpha byte at which a tint becomes visible: ΔE_OK between the composite
+ * (every floor/ceil rounding, worst case) and the base reaches `deltaE`.
+ * Returns -1 if even full opacity is not enough.
+ */
+export function minAlphaForVisibility(tint: string, base: string, deltaE: number): number {
+  const baseLab = hexToOklab(base);
+  for (let k = 1; k <= 255; k++) {
+    const mixed = composite(parseHex(tint), k / 255, parseHex(base));
+    const worst = Math.min(
+      ...floorCeilCandidates(mixed).map((b) => deltaEOK(hexToOklab(bytesToHex(b)), baseLab)),
+    );
+    if (worst >= deltaE) return k;
+  }
+  return -1;
 }
 
 export interface AlphaRequirement {

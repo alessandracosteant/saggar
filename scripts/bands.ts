@@ -9,22 +9,14 @@
 import {
   directionAgainst,
   directionalContrast,
-  gamutMap,
   luminanceAt,
   maxChroma,
-  oklchToHex,
   parseHex,
   relativeLuminance,
   solveLightness,
 } from '../src/engine/index.ts';
-import {
-  BACKGROUND,
-  chromaFor,
-  HUES,
-  NEUTRAL_HUE,
-  VARIANTS,
-  type Hue,
-} from '../src/palette/hues.ts';
+import { chromaFor, HUES, NEUTRAL_HUE, VARIANTS, type Hue } from '../src/palette/hues.ts';
+import { resolvePalette } from '../src/palette/resolve.ts';
 
 const THRESHOLDS = [3, 4.5, 7] as const;
 const GRID = 2000; // L resolution 0.0005
@@ -70,12 +62,13 @@ function bar(lo: number, hi: number, mark: number, bgL: number): string {
 const fmt = (x: number): string => x.toFixed(3);
 
 for (const variant of VARIANTS) {
-  const bgSpec = BACKGROUND[variant];
-  const bg = oklchToHex(gamutMap(bgSpec));
+  const bgToken = resolvePalette(variant).bg;
+  const bg = bgToken.hex;
+  const bgSpec = { L: bgToken.actual.L };
   const dir = directionAgainst(bg);
   const yBg = relativeLuminance(parseHex(bg));
   console.log(
-    `\n=== ${variant.toUpperCase()}  bg ${bg} (L ${bgSpec.L})  text goes ${dir}  ` +
+    `\n=== ${variant.toUpperCase()}  bg ${bg} (L ${bgSpec.L.toFixed(3)})  text goes ${dir}  ` +
       `— band = L where contrast ≥ 4.5 AND full chroma fits in sRGB`,
   );
   console.log(

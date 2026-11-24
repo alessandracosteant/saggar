@@ -1,0 +1,59 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`dark palette > resolved palette snapshot 1`] = `
+{
+  "accent": "#D37B5E",
+  "accent.fg": "#D37B5E",
+  "bg": "#1A1917",
+  "bg.raised": "#21201E",
+  "bg.sunken": "#141411",
+  "border": "#2F2E2A",
+  "error": "#DA6E6D",
+  "fg": "#EFEDE5",
+  "fg.muted": "#9F9D96",
+  "focus": "#D37B5E",
+  "info": "#6792BE",
+  "line.highlight": "#E0DED706",
+  "selection": "#77A3CF1C",
+  "success": "#7F9660",
+  "syntax.blue": "#93C0EE",
+  "syntax.clay": "#DC8366",
+  "syntax.comment": "#969386",
+  "syntax.ochre": "#BB8B42",
+  "syntax.plum": "#CD9DC8",
+  "syntax.sage": "#94AB74",
+  "syntax.teal": "#7EC0BB",
+  "tint.blue": "#77A3CF",
+  "tint.neutral": "#E0DED7",
+  "warning": "#B6863D",
+}
+`;
+
+exports[`light palette > resolved palette snapshot 1`] = `
+{
+  "accent": "#D87655",
+  "accent.fg": "#B15334",
+  "bg": "#FAF9F5",
+  "bg.raised": "#FEFDFA",
+  "bg.sunken": "#F4F2EE",
+  "border": "#E1E0DA",
+  "error": "#B44044",
+  "fg": "#14120C",
+  "fg.muted": "#5E5C54",
+  "focus": "#D27151",
+  "info": "#3C6B99",
+  "line.highlight": "#2F2E2808",
+  "selection": "#5484B42A",
+  "success": "#586F33",
+  "syntax.blue": "#154571",
+  "syntax.clay": "#9B4020",
+  "syntax.comment": "#676356",
+  "syntax.ochre": "#855900",
+  "syntax.plum": "#6D3E69",
+  "syntax.sage": "#465C20",
+  "syntax.teal": "#00524F",
+  "tint.blue": "#5484B4",
+  "tint.neutral": "#2F2E28",
+  "warning": "#8E5E00",
+}
+`;
