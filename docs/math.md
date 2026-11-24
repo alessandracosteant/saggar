@@ -157,17 +157,30 @@ algorithm. Syntax colors are thin glyph strokes, where discrimination is much wo
 large patches. **TODO:** cite a measurement of the small-target effect (we believe Carter &
 Silverstein 2010, "Size matters", _J. SID_, is relevant; not yet verified).
 
-Current thresholds (`src/palette/distinguish.ts`) are a design decision, to be validated
-visually in Phase 2:
+Thresholds (`src/palette/distinguish.ts`), a **declared design decision** (confirmed at the
+Phase 1 checkpoint), not a standard:
 
 | Vision                                           | Minimum ΔE_OK between any two syntax colors |
 | ------------------------------------------------ | ------------------------------------------- |
 | normal                                           | 0.10 (5 × JND)                              |
 | protanopia, deuteranopia, tritanopia (simulated) | 0.05 (2.5 × JND)                            |
 
-**Status (Phase 1):** the provisional palette does not pass. The worst pair is ochre–clay under
-deuteranopia in the light variant, at 0.015. The test records this as an expected failure
-(`it.fails`); the thresholds were not lowered.
+Where they come from, and why they matter beyond color-blind users:
+
+- The JND of 0.02 is measured on **color patches**. Code is **thin text**: a glyph stroke covers
+  a tiny visual angle, and discrimination drops sharply on small targets.
+- On small fields, even observers with normal color vision behave almost like **tritanopes**
+  ("small-field tritanopia"): the blue–yellow channel is the first to fail, because S cones are
+  sparse and absent from the very centre of the fovea. So the tritan simulation is not a niche
+  check — it approximates what **everyone** sees on small text. (Classic reference: E. N. Willmer
+  and W. D. Wright, "Colour sensitivity of the fovea centralis", _Nature_ 156, 1945 —
+  **TODO:** verify the citation details.)
+- ΔE is always computed on the **quantized hexes** actually written to the theme, never on the
+  ideal colors.
+
+**Status (Phase 2):** see §11 — with five hues the light variant cannot meet these thresholds
+inside the contrast range chosen for it; this is recorded as an expected failure and blocks
+releases (§13).
 
 ## 8. Simulating color vision deficiency (Machado et al. 2009)
 
@@ -209,10 +222,104 @@ The opposite design, where the text is fixed first and the alpha is solved to ke
 is **infeasible**: a comment at exactly 4.5:1 on the bare background leaves no room for any tint
 (regression test in `test/palette/palette.test.ts`).
 
-The price: on the bare background, text has more contrast than its minimum. The light comment
-is 5.70:1 on `bg` so that it can be 4.50:1 under a selection on the current line.
+The price: on the bare background, text has more contrast than its minimum (Phase 1: the light
+comment was 5.70:1 on `bg` so that it could be 4.50:1 under a selection on the current line).
 
 Code: `src/engine/alpha.ts`, `src/palette/resolve.ts`.
+
+## 10. Optimizing a tint: pay visibility in chroma, not in contrast
+
+WCAG contrast sees only luminance Y; ΔE_OK also sees chroma. A selection that is visible
+thanks to _chroma_ costs text contrast nothing; one that is visible thanks to _darkening_ eats
+into it. So the selection is not a fixed color: `optimizeTint` (`src/engine/optimize.ts`)
+searches hue, chroma, lightness and alpha:
+
+- constraint: ΔE_OK(composite, surface) ≥ 0.06 in **all four visions**, worst case over
+  rounding (a tint visible only through chroma could vanish for a tritan viewer — or, per §7,
+  for anyone on a thin line);
+- objective, light variant: **maximize** the composite's luminance (dark text keeps the most
+  headroom);
+- objective, dark variant: **minimize** it, but never below the surface (no "holes").
+
+Search: a coarse grid (hue range × L × fraction of the gamut's maximum chroma), then a local
+refinement inside the hue range. For each candidate the smallest visible alpha is found by
+binary search (`minVisibleAlpha`), which assumes ΔE grows with alpha — the composite moves along
+a straight line away from the surface — and is checked against a full linear scan on random
+inputs (`test/engine/optimize.test.ts`).
+
+Results (light, ivory surface, all four visions), as the text ceiling — the largest L at which
+neutral text still has 4.5:1 on the composite:
+
+| Hue family          | Composite | Text ceiling L |
+| ------------------- | --------- | -------------- |
+| free optimum (lime) | `#CFFBBC` | 0.533          |
+| **warm, h 40–110**  | `#FBEBA1` | 0.524          |
+| blue                | `#DEE6F9` | 0.515          |
+
+The warm "highlighter" costs 0.009 L against the unconstrained optimum and keeps the theme warm;
+it is the chosen range. In dark, the optimum is a saturated blue/indigo (composite `#131059`):
+chroma is almost free in luminance there.
+
+Tints can also be required to stay **distinct from each other** (`distinctFrom`): without it,
+the cheapest visible diff tints in light were near-grey darkenings, visible but almost identical
+(`#EAEBE7` added vs `#EFEAE7` removed). Now "removed" keeps ΔE_OK ≥ 0.04 from "added" in all
+four visions.
+
+## 11. The syntax group: maximin
+
+Syntax colors are solved **together**. Each member gets a finite set of candidates — contrast
+targets on the worst backdrop in steps of 0.1 inside the allowed range (light: 4.5–5.0), times
+chroma multipliers 0.7–1.3 — each quantized with the rule of §6. Then:
+
+$$
+\max_{\text{choice}} \; \min_{\text{pairs},\, \text{visions}} \frac{\Delta E_\text{OK}^{(v)}(a, b)}{\text{threshold}(v)}
+$$
+
+The normalized score makes the two thresholds comparable; a value ≥ 1 means every pair passes
+in every vision. Algorithm (`maximin`): coordinate ascent (change one color at a time, keep the
+change if the minimum improves), plus a joint move on the **active pair** (the pair that sets the
+minimum) when single moves stall, plus deterministic restarts from four starting points. Ties are
+broken towards the design lightness, so the result is reproducible. Plain `fg` takes part as a
+fixed member; clay may move only within an anchor tolerance (ΔE_OK) of its design color.
+
+Coordinate ascent finds local optima; widening the range must never make the result worse, which
+exposed a non-monotone frontier in the first version (fixed with nested candidate grids and
+restarts).
+
+**Frontier, light variant** (all constraints of the current build: find match as border, diff
+tints distinct; margin ≥ 1 = passes):
+
+| Hues        | Clay anchor | Contrast cap | Best margin | Active constraint         | Syntax L    |
+| ----------- | ----------- | ------------ | ----------- | ------------------------- | ----------- |
+| 5 (Glaze)   | 0.02        | 5.0          | 0.725       | comment–teal (protanopia) | 0.463–0.497 |
+| 5 (Glaze)   | 0.02        | 5.5          | 0.796       | comment–teal (normal)     | 0.441–0.503 |
+| 5 (Glaze)   | 0.02        | 6.0          | 0.930       | comment–sage (tritanopia) | 0.424–0.496 |
+| 5 (Glaze)   | 0.02        | 7.0          | 0.986       | sage–teal (normal)        | 0.386–0.507 |
+| 4 (Ink)     | 0.02        | 5.0 – 5.5    | 0.930       | comment–sage (tritanopia) | 0.463–0.496 |
+| **4 (Ink)** | **0.04**    | **5.0**      | **1.016**   | comment–sage (tritanopia) | 0.463–0.503 |
+
+With five hues the light variant never reaches 1, even with the cap at 7.0. Four hues pass only
+if clay may move ΔE_OK 0.04 from its design color (the Phase 2 request was ≈ 0.02). These are the
+two directions of the Phase 2 checkpoint. For reference, Phase 1 syntax in light spanned
+L 0.38–0.50; now 0.46–0.50.
+
+## 12. Workbench coverage
+
+`data/vscode-colors.json` lists every color key of the pinned VS Code version (1.147.0, 1010
+keys) from three sources: `registerColor` calls in the sources, the terminal's ANSI map, and the
+`contributes.colors` of built-in extensions. Each default is classified **literal** (a fixed
+color), **derived** (computed from other keys) or **none**. The classification is conservative:
+"derived" only if every identifier in the expression is another registered color.
+
+`npm run coverage` then marks each key: set by us; inherits (derived, transitively, only from
+keys we set); none; or **leak** (a literal default reaches the screen, directly or through a
+chain). Leaks and unknown keys (typos) fail the build.
+
+## 13. Release gate
+
+An expected failure (`it.fails`) documents a known violation instead of hiding it, but a release
+must not carry one: on every `v*` tag CI runs `scripts/release-gate.ts`, which fails if any test
+declares an expected failure or a non-empty `KNOWN_INFEASIBLE` set.
 
 ---
 
