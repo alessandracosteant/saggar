@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bytesToHex,
   composite,
+  compositeStack,
+  deltaEOKHex,
+  floorCeilCandidates,
+  minAlphaForVisibility,
   maxAlphaByte,
   parseHex,
   withAlpha,
@@ -35,5 +40,44 @@ describe('alpha compositing (encoded sRGB, like Electron)', () => {
 
   it('returns -1 when the text already fails on the bare base', () => {
     expect(maxAlphaByte('#000000', '#FAF9F5', [{ text: '#D97757', min: 4.5 }])).toBe(-1);
+  });
+});
+
+describe('tint stacks and visibility', () => {
+  it('compositeStack folds layers bottom → top', () => {
+    const base = '#FAF9F5';
+    expect(compositeStack(base, [])).toEqual(parseHex(base));
+    const one = compositeStack(base, [{ hex: '#5484B4', alphaByte: 42 }]);
+    expect(one).toEqual(composite(parseHex('#5484B4'), 42 / 255, parseHex(base)));
+    const two = compositeStack(base, [
+      { hex: '#2F2E28', alphaByte: 8 },
+      { hex: '#5484B4', alphaByte: 42 },
+    ]);
+    expect(two).toEqual(
+      composite(
+        parseHex('#5484B4'),
+        42 / 255,
+        composite(parseHex('#2F2E28'), 8 / 255, parseHex(base)),
+      ),
+    );
+  });
+
+  it('minAlphaForVisibility is the exact boundary: k reaches ΔE, k − 1 does not', () => {
+    const tint = '#5484B4';
+    const base = '#FAF9F5';
+    const k = minAlphaForVisibility(tint, base, 0.06);
+    const worstAt = (a: number): number =>
+      Math.min(
+        ...floorCeilCandidates(composite(parseHex(tint), a / 255, parseHex(base))).map((b) =>
+          deltaEOKHex(bytesToHex(b), base),
+        ),
+      );
+    expect(k).toBeGreaterThan(1);
+    expect(worstAt(k)).toBeGreaterThanOrEqual(0.06);
+    expect(worstAt(k - 1)).toBeLessThan(0.06);
+  });
+
+  it('returns -1 when the tint cannot be seen even when opaque', () => {
+    expect(minAlphaForVisibility('#FAF9F5', '#FAF9F5', 0.01)).toBe(-1);
   });
 });
