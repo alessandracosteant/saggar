@@ -1,0 +1,63 @@
+{
+  "name": "saggar",
+  "displayName": "Saggar",
+  "description": "A warm, measured color theme, readable with color vision deficiencies too. Contrast is solved by construction, not eyeballed.",
+  "version": "0.0.0",
+  "publisher": "saggar",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=24"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "color theme",
+    "warm",
+    "terracotta",
+    "light",
+    "dark",
+    "accessible",
+    "color blind",
+    "wcag",
+    "oklch"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Saggar Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/saggar-dark.json"
+      },
+      {
+        "label": "Saggar Light",
+        "uiTheme": "vs",
+        "path": "./themes/saggar-light.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "bands": "node scripts/bands.ts",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/culori": "^4.0.1",
+    "@types/node": "^24.19.2",
+    "culori": "^4.0.2",
+    "eslint": "^10.15.0",
+    "fast-check": "^4.11.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.1"
+  }
+}

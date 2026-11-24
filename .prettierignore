@@ -1,0 +1,4 @@
+.tmp/
+themes/
+package-lock.json
+coverage/
