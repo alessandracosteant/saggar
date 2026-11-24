@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
   contrastRatio,
+  deltaEOK,
+  seenAs,
   hexToOklch,
   isOklchInGamut,
   maxAlphaByte,
@@ -136,5 +138,16 @@ describe('property: random text specs resolve within gamut and above their minim
       ),
       { numRuns: 200 },
     );
+  });
+});
+
+describe('diff tints: "removed" never looks like "added"', () => {
+  it.each(CASES)('%s/%s: ΔE_OK ≥ 0.04 between composites in every vision', (variant, dirId) => {
+    const t = paletteFor(variant, DIRECTIONS[dirId]).tokens;
+    for (const v of ['normal', 'protanopia', 'deuteranopia', 'tritanopia'] as const) {
+      const a = parseHex(t['diff.add'].composite!);
+      const b = parseHex(t['diff.remove'].composite!);
+      expect(deltaEOK(seenAs(a, v), seenAs(b, v)), v).toBeGreaterThanOrEqual(0.04);
+    }
   });
 });
