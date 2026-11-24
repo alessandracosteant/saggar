@@ -2,3 +2,6 @@
 themes/
 package-lock.json
 coverage/
+.cache/
+previews/
+data/

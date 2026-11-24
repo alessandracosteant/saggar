@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VARIANTS } from '../src/palette/hues.ts';
-import { resolvePalette } from '../src/palette/resolve.ts';
+import { DEFAULT_DIRECTION } from '../src/theme/directions.ts';
 import { buildTheme, serializeTheme } from '../src/theme/vscode.ts';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,6 +18,6 @@ export const themePath = (variant: string): string =>
 for (const variant of VARIANTS) {
   const file = themePath(variant);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, serializeTheme(buildTheme(resolvePalette(variant), variant)));
+  writeFileSync(file, serializeTheme(buildTheme(variant, DEFAULT_DIRECTION)));
   console.log(`wrote ${file}`);
 }
