@@ -61,3 +61,15 @@ export {
   type QuantizeOptions,
   type QuantizeResult,
 } from './solve.ts';
+export {
+  maximin,
+  minVisibleAlpha,
+  optimizeTint,
+  seenAs,
+  type MaximinItem,
+  type MaximinResult,
+  type PairScore,
+  type TintResult,
+  type TintSearch,
+  type Vision,
+} from './optimize.ts';
