@@ -173,4 +173,89 @@ approccio è registrato come impossibile).
 
 ## 10. Come VS Code risolve scope TextMate e semantic token
 
-_Arriva in Fase 2_, quando assegneremo i ruoli della sintassi.
+**Intuizione.** Una grammatica TextMate etichetta ogni pezzo di codice con una _pila_ di scope,
+dal più esterno al più interno. Il tema non colora "le funzioni": colora gli **scope** che
+corrispondono ai suoi selettori. Se più regole corrispondono, vince la più **specifica**.
+Sopra le grammatiche c'è un secondo livello: i **semantic token**. Il language server sa che
+cosa è davvero un nome (una dichiarazione, un parametro, una costante) e, quando è attivo,
+sovrascrive il colore TextMate.
+
+**Formula (regole di specificità, semplificate).**
+
+1. Si confronta la corrispondenza sullo scope più interno: `entity.name.type.class` batte
+   `entity.name.type`, perché ha più segmenti.
+2. A parità, contano gli antenati richiesti dal selettore. `meta.class entity.name.type.class`
+   batte `entity.name.type.class`. Attenzione: un selettore con antenato accetta **qualunque**
+   antenato nella pila, non solo il genitore diretto.
+3. A parità completa, vince la regola che nel tema compare **dopo**.
+
+**Esempio (il bug della Fase 2).** In TypeScript, `Resolver` dichiarato ha la pila
+`source.ts > meta.class.ts > entity.name.type.class.ts`. Una chiamata dentro una funzione,
+come `bar()`, ha la pila `source.ts > meta.function.ts > meta.block.ts > meta.function-call.ts >
+entity.name.function.ts`. Il selettore generico `meta.function entity.name.function`, pensato
+per il `def` di Python, corrispondeva anche a **tutte le chiamate** nel corpo di una funzione
+TypeScript, perché `meta.function.ts` è un antenato. Pareggiava con la regola delle chiamate, e
+vinceva perché scritta dopo. Risultato: la clay "preziosa" sarebbe finita ovunque. La correzione
+usa selettori specifici per linguaggio (`meta.function.python …`) e i suffissi che le
+grammatiche riservano ai nomi dichiarati (`.alias`, `.struct`, `.enum`).
+
+**Test.** `test/theme/scopes.test.ts` tokenizza TypeScript, Python, Rust, Lua, Luau e Markdown
+con le grammatiche vere (Shiki usa lo stesso motore `vscode-textmate` di VS Code). Controlla che
+le dichiarazioni siano clay e che chiamate e usi **non** lo siano. Se si reintroduce il selettore
+generico, il test fallisce: l'abbiamo verificato apposta.
+
+## 11. Ottimizzare una velatura: visibilità pagata in croma
+
+**Intuizione.** Il contrasto WCAG vede solo la luminanza Y; ΔE_OK vede anche la croma. Una
+selezione può rendersi visibile in due modi: **cambiando luminanza**, e allora mangia contrasto
+al testo che ci sta sopra, oppure **cambiando colore**, e allora al testo non costa nulla.
+Conviene quindi cercare la selezione che si vede di più spendendo meno luminanza.
+
+**Formula.** Cerca tinta, croma, L e alpha tali che ΔE_OK(composito, sfondo) ≥ 0.06 nel caso
+peggiore su arrotondamenti e **quattro visioni**. Nel chiaro massimizza la Y del composito; nello
+scuro la minimizza, senza scendere sotto lo sfondo. L'alpha minimo si trova per bisezione, perché
+il composito si allontana dallo sfondo lungo una retta.
+
+**Esempio.** Nel chiaro l'ottimo libero è un verde lime (`#CFFBBC`), con tetto del testo a
+L 0.533. L'ambra "evidenziatore" (`#FBEBA1`) arriva a 0.524 e il blu a 0.515. Abbiamo scelto
+l'ambra: costa 0.009 di L e tiene il tema caldo. Un giallo puro, invece, con la tritanopia
+sparirebbe.
+
+**Lezione.** L'ottimizzatore fa esattamente ciò che gli chiedi, non ciò che intendi. Per le
+velature del diff aveva trovato che il modo più economico di essere visibili a tutti era
+_scurire_, e "aggiunto" e "rimosso" erano diventati due grigi quasi identici. Mancava il vincolo
+"rimosso ≠ aggiunto", che ora c'è.
+
+**Test.** `test/engine/optimize.test.ts` (la bisezione dell'alpha coincide con la scansione
+completa) e `test/palette/palette.test.ts` (velature visibili; diff distinti in ogni visione).
+
+## 12. Maximin: separare un gruppo di colori
+
+**Intuizione.** Non basta che i colori della sintassi siano "in media" distinti: conta la coppia
+**più vicina**, perché è quella che confondi. Maximin significa massimizzare il minimo: muovi i
+colori finché la coppia peggiore è il più lontana possibile. La coppia che fissa il minimo è il
+**vincolo attivo**, e ti dice dove intervenire.
+
+**Formula.** Massimizza, su tutte le scelte, il minimo su coppie e visioni di
+ΔE_OK / soglia(visione). Un valore ≥ 1 significa che tutto passa. Algoritmo: salita per
+coordinate (un colore alla volta), poi una mossa congiunta sulla coppia attiva, poi ripartenze da
+più punti. Lo spareggio va verso le L di design, così il risultato è deterministico.
+
+**Esempio.** Nel chiaro, con 5 tinte e contrasto tra 4.5 e 5.0, il margine massimo è 0.725 e il
+vincolo attivo è commento–teal con la protanopia. Togliendo il teal (4 tinte) e lasciando
+muovere la clay fino a ΔE 0.04, si arriva a 1.016: passa.
+
+**Test.** `test/engine/optimize.test.ts` (casi in cui l'ottimo si conosce) e
+`test/theme/distinguish.test.ts` (il gate per direzione).
+
+## 13. Perché la tritanopia riguarda tutti
+
+**Intuizione.** Su oggetti molto piccoli, come il tratto di una lettera, anche chi ha una vista
+normale distingue male il blu dal giallo: i coni S sono pochi e mancano al centro della fovea
+(_small-field tritanopia_). Per questo la simulazione tritan non è un controllo di nicchia: è una
+buona approssimazione di come **chiunque** vede il testo sottile.
+
+**Conseguenza pratica.** La luminanza resta l'unico canale che sopravvive sempre. Una gerarchia
+fatta solo di tinte è fragile; una fatta anche di L e di croma regge.
+
+**Test.** Le soglie a 4 visioni in `src/palette/distinguish.ts`, applicate a sintassi e velature.
