@@ -172,17 +172,16 @@ Where they come from, and why they matter beyond color-blind users:
 - On small fields, even observers with normal color vision behave almost like **tritanopes**
   ("small-field tritanopia"): the blue–yellow channel is the first to fail, because S cones are
   sparse and absent from the very centre of the fovea. So the tritan simulation is not a niche
-  check — it approximates what **everyone** sees on small text. (Classic reference: E. N. Willmer
-  and W. D. Wright, "Colour sensitivity of the fovea centralis", _Nature_ 156, 1945 —
-  **TODO:** verify the citation details.)
+  check — it approximates what **everyone** sees on small text. References (checked on Crossref):
+  Willmer & Wright 1945, the original observation; Williams, MacLeod & Hayhoe 1981, a modern
+  account showing that the very centre of the fovea lacks S cones (see Sources).
 - ΔE is always computed on the **quantized hexes** actually written to the theme, never on the
   ideal colors.
 
-**Status (Phase 2):** see §11 — with five hues the light variant cannot meet these thresholds
-inside the contrast range chosen for it; this is recorded as an expected failure and blocks
-releases (§13).
+**Status:** the shipped palette (Ink) meets every threshold in every vision, with both tritan
+models (§8, §11). No expected failures remain; the release gate passes (§13).
 
-## 8. Simulating color vision deficiency (Machado et al. 2009)
+## 8. Simulating color vision deficiency (Machado et al. 2009; Brettel et al. 1997)
 
 A dichromat's perception is approximated by one 3×3 matrix per deficiency. We use the
 severity-1.0 matrices from Table 1 of the paper's companion page. They were checked digit by
@@ -194,10 +193,21 @@ from 0.159 to 0.077.
 
 **TODO:** the authors' page does not state whether the matrices apply to linear or
 gamma-encoded RGB. We apply them to **linear** sRGB, the usual choice in implementations we
-know of. This needs confirmation from the paper's text. Also, the Machado model is primarily
-validated for protan/deutan anomalies. Its tritan simulation is less established.
+know of. This needs confirmation from the paper's text.
 
-Code: `src/engine/cvd.ts`. Test: `test/engine/cvd.test.ts`.
+**Tritanopia, a second model.** Machado's model is primarily validated for protan/deutan; for
+tritanopia we also run **Brettel, Viénot & Mollon 1997**, which projects LMS onto one of two
+half-planes, chosen by a separation plane. Parameters (linear sRGB in and out: sRGB → XYZ,
+Smith & Pokorny 1975 cone fundamentals, sRGB white as neutral) come from libDaltonLens (public
+domain), checked on 2026-11-25. Every check (syntax ΔE, tint visibility) runs on **both** tritan
+models; where they disagree, the more conservative one decides — in practice Brettel, which is
+markedly stricter in the light variant:
+
+| Light, shipped palette | Machado tritan | Brettel tritan |
+| ---------------------- | -------------- | -------------- |
+| tritan-only margin     | 1.426          | 1.024          |
+
+Code: `src/engine/cvd.ts`. Tests: `test/engine/cvd.test.ts`.
 
 ## 9. Alpha compositing and tints
 
@@ -257,19 +267,36 @@ neutral text still has 4.5:1 on the composite:
 | blue                | `#DEE6F9` | 0.515          |
 
 The warm "highlighter" costs 0.009 L against the unconstrained optimum and keeps the theme warm;
-it is the chosen range. In dark, the optimum is a saturated blue/indigo (composite `#131059`):
-chroma is almost free in luminance there.
+it is the chosen range.
 
-Tints can also be required to stay **distinct from each other** (`distinctFrom`): without it,
-the cheapest visible diff tints in light were near-grey darkenings, visible but almost identical
-(`#EAEBE7` added vs `#EFEAE7` removed). Now "removed" keeps ΔE_OK ≥ 0.04 from "added" in all
-four visions.
+**Dark selection: a sober blue at the Pareto knee.** In dark the free optimum is a saturated
+indigo (composite C 0.136): chroma is almost free in luminance there — but it is loud, and with
+Brettel it sits exactly at the 0.06 threshold. Constraining the composite chroma traces the cost
+in text floor (the lowest L at which neutral text still has 4.5:1 on bg + current line +
+selection; full model, five visions, hue 245–255, alpha ≤ 0x60):
+
+| Composite chroma ≤ | Composite | Text floor L |
+| ------------------ | --------- | ------------ |
+| (indigo, free hue) | `#141062` | 0.626        |
+| 0.043 (blue max)   | `#112738` | 0.646        |
+| **0.04 (knee)**    | `#162737` | **0.648**    |
+| 0.03               | `#1C2833` | 0.655        |
+| 0.02               | `#22282E` | 0.658        |
+
+The knee (Kneedle: farthest point from the chord) is C ≈ 0.04: +0.022 L of floor against the
+indigo; beyond it the curve flattens. Shipped: tint `#0E4378` at α 85/255 → `#162737`.
+
+**Diff tints are optimized as a pair.** Required to stay ΔE_OK ≥ 0.04 apart in every vision,
+"added" and "removed" were first optimized one after the other: the second one then paid for the
+first (light: `#E0DCD9`, the darkest code backdrop). Now the pair maximizes the _worse_ of the two
+composites: added `#E7ECF7` (blue), removed `#FBDFD7` (salmon); the text ceiling on "removed"
+rose from L 0.495 to 0.513.
 
 ## 11. The syntax group: maximin
 
 Syntax colors are solved **together**. Each member gets a finite set of candidates — contrast
-targets on the worst backdrop in steps of 0.1 inside the allowed range (light: 4.5–5.0), times
-chroma multipliers 0.7–1.3 — each quantized with the rule of §6. Then:
+targets on the worst backdrop in steps of 0.1 inside the allowed range (light: 4.5–6.6), times
+chroma multipliers 0.7–1.3 (clay ≤ 1.0) — each quantized with the rule of §6. Then:
 
 $$
 \max_{\text{choice}} \; \min_{\text{pairs},\, \text{visions}} \frac{\Delta E_\text{OK}^{(v)}(a, b)}{\text{threshold}(v)}
@@ -280,28 +307,44 @@ in every vision. Algorithm (`maximin`): coordinate ascent (change one color at a
 change if the minimum improves), plus a joint move on the **active pair** (the pair that sets the
 minimum) when single moves stall, plus deterministic restarts from four starting points. Ties are
 broken towards the design lightness, so the result is reproducible. Plain `fg` takes part as a
-fixed member; clay may move only within an anchor tolerance (ΔE_OK) of its design color.
+fixed member; clay may move only within an anchor tolerance (ΔE_OK 0.04) of its design color.
+
+**Hierarchy rule.** The comment must have the _least_ contrast of the group. Without it, the
+optimizer found that the cheapest separation was to darken the comment below the code — an
+inverted hierarchy. A pair that violates the rule scores below every legal pair.
 
 Coordinate ascent finds local optima; widening the range must never make the result worse, which
 exposed a non-monotone frontier in the first version (fixed with nested candidate grids and
 restarts).
 
-**Frontier, light variant** (all constraints of the current build: find match as border, diff
-tints distinct; margin ≥ 1 = passes):
+**Frontier, light variant, Phase 2 checkpoint** (four Machado visions; kept for the record):
 
-| Hues        | Clay anchor | Contrast cap | Best margin | Active constraint         | Syntax L    |
-| ----------- | ----------- | ------------ | ----------- | ------------------------- | ----------- |
-| 5 (Glaze)   | 0.02        | 5.0          | 0.725       | comment–teal (protanopia) | 0.463–0.497 |
-| 5 (Glaze)   | 0.02        | 5.5          | 0.796       | comment–teal (normal)     | 0.441–0.503 |
-| 5 (Glaze)   | 0.02        | 6.0          | 0.930       | comment–sage (tritanopia) | 0.424–0.496 |
-| 5 (Glaze)   | 0.02        | 7.0          | 0.986       | sage–teal (normal)        | 0.386–0.507 |
-| 4 (Ink)     | 0.02        | 5.0 – 5.5    | 0.930       | comment–sage (tritanopia) | 0.463–0.496 |
-| **4 (Ink)** | **0.04**    | **5.0**      | **1.016**   | comment–sage (tritanopia) | 0.463–0.503 |
+| Hues      | Clay anchor | Contrast cap | Best margin | Active constraint         |
+| --------- | ----------- | ------------ | ----------- | ------------------------- |
+| 5 (Glaze) | 0.02        | 5.0 – 7.0    | 0.725–0.986 | comment–teal, sage–teal   |
+| 4 (Ink)   | 0.02        | 5.0          | 0.930       | comment–sage (tritanopia) |
+| 4 (Ink)   | 0.04        | 5.0          | 1.016       | comment–sage (tritanopia) |
 
-With five hues the light variant never reaches 1, even with the cap at 7.0. Four hues pass only
-if clay may move ΔE_OK 0.04 from its design color (the Phase 2 request was ≈ 0.02). These are the
-two directions of the Phase 2 checkpoint. For reference, Phase 1 syntax in light spanned
-L 0.38–0.50; now 0.46–0.50.
+Ink was chosen; Glaze (five hues) is in git history.
+
+**Frontier, light variant, current constraints** (Ink; five visions incl. Brettel; clay chroma
+≤ 1.0×; anchor 0.04; hierarchy rule; diff pair):
+
+| Contrast cap | Best margin | Active constraint        | What moves                             |
+| ------------ | ----------- | ------------------------ | -------------------------------------- |
+| 5.0          | 0.756       | comment–sage (Brettel)   | —                                      |
+| 5.5 – 6.0    | 0.911       | clay–sage (deuteranopia) | —                                      |
+| 6.5          | 0.971       | clay–sage (protanopia)   | —                                      |
+| **6.6**      | **1.051**   | comment–clay (normal)    | only strings (sage) darken, to L 0.417 |
+| 7.5          | 1.250       | comment–clay (normal)    | strings to L 0.393                     |
+
+6.6 is the smallest cap that passes; every syntax color except the strings stays within 4.5–5.0.
+Shipped (light): comment `#69675C`, clay `#9F5036` (L 0.523, C 0.112), sage `#3C5607`, plum
+`#844C7F`, blue `#2D669B`.
+
+**Clay L ≥ 0.53 is infeasible.** Clay's highest lightness at 4.5:1 is set by the code backdrops:
+0.569 on bare ivory, 0.532 under the selection, **0.527 under "removed"**. Reaching 0.53 would
+require a lighter (less visible) "removed" tint.
 
 ## 12. Workbench coverage
 
@@ -321,6 +364,24 @@ An expected failure (`it.fails`) documents a known violation instead of hiding i
 must not carry one: on every `v*` tag CI runs `scripts/release-gate.ts`, which fails if any test
 declares an expected failure or a non-empty `KNOWN_INFEASIBLE` set.
 
+## 14. Semantic tokens never jump from TextMate
+
+When a language server starts, semantic tokens override TextMate colors; a mismatch makes code
+change color under the reader's eyes. `test/theme/semantic.test.ts` compares, for each standard
+semantic type of the pinned VS Code version (extracted to `data/vscode-semantic.json`) × seven
+modifier sets:
+
+- the color VS Code picks from our `semanticTokenColors` — its own scoring (100 for the type,
+  +100 per modifier, later rule wins ties) and, when no rule sets a foreground, its registered
+  TextMate fallback scopes;
+- the color our `tokenColors` give to the scope a grammar puts on that token, resolved with
+  vscode-textmate (Shiki's port of VS Code's engine). For declarations the scope stack includes
+  the declaring context (`meta.definition.function`); for uses of classes it is
+  `entity.name.type`.
+
+The first run found six families of jumps (regexp, macro, decorator, readonly variables and
+properties); all were fixed in the roles, with zero documented exceptions.
+
 ---
 
 ## Sources
@@ -336,5 +397,12 @@ declares an expected failure or a non-empty `KNOWN_INFEASIBLE` set.
   Simulation of Color Vision Deficiency", _IEEE Transactions on Visualization and Computer
   Graphics_ 15(6):1291–1298, 2009. Matrices:
   https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html
+- H. Brettel, F. Viénot, J. Mollon, "Computerized simulation of color appearance for
+  dichromats", _JOSA A_ 14(10):2647, 1997. doi:10.1364/JOSAA.14.002647. Parameters:
+  libDaltonLens (public domain), https://github.com/DaltonLens/libDaltonLens
+- E. Willmer, W. Wright, "Colour Sensitivity of the Fovea Centralis", _Nature_
+  156(3952):119–121, 1945. doi:10.1038/156119a0
+- D. Williams, D. MacLeod, M. Hayhoe, "Foveal tritanopia", _Vision Research_
+  21(9):1341–1356, 1981. doi:10.1016/0042-6989(81)90241-8
 - **TODO (unverified):** R. C. Carter, L. D. Silverstein, "Size matters: Improved
   color-difference estimation for small visual targets", _Journal of the SID_, 2010.

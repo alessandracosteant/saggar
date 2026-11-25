@@ -145,8 +145,15 @@ della matrice somma a 1, quindi i grigi restano grigi.
 palette provvisoria va rivista in Fase 2. Il canale che sopravvive a _ogni_ deficit è la
 chiarezza L, quindi la gerarchia di luminosità è la nostra arma principale.
 
+**Due modelli per la tritanopia.** Machado è validato soprattutto per protan e deutan. Per la
+tritanopia usiamo anche **Brettel, Viénot e Mollon (1997)**: invece di una sola matrice proietta
+il colore su uno di **due semipiani**, scelto a seconda del lato di un piano di separazione. Ogni
+controllo gira con entrambi i modelli e vale il più severo. Nel chiaro la differenza è grande:
+il margine della sola tritanopia è 1.43 con Machado e 1.02 con Brettel.
+
 **Test.** `test/engine/cvd.test.ts`: matrici verificate cifra per cifra, grigi invariati,
-collasso del rosso/verde per protan/deutan.
+collasso del rosso/verde per protan/deutan, i due modelli tritan diversi ma concordi nella
+direzione.
 
 ## 9. Compositing alpha e velature
 
@@ -241,9 +248,14 @@ colori finché la coppia peggiore è il più lontana possibile. La coppia che fi
 coordinate (un colore alla volta), poi una mossa congiunta sulla coppia attiva, poi ripartenze da
 più punti. Lo spareggio va verso le L di design, così il risultato è deterministico.
 
-**Esempio.** Nel chiaro, con 5 tinte e contrasto tra 4.5 e 5.0, il margine massimo è 0.725 e il
-vincolo attivo è commento–teal con la protanopia. Togliendo il teal (4 tinte) e lasciando
-muovere la clay fino a ΔE 0.04, si arriva a 1.016: passa.
+**Esempio.** Nel chiaro, con quattro tinte, cinque visioni (Brettel compreso) e contrasto tra
+4.5 e 5.0, il margine massimo è 0.756: il vincolo attivo è commento–sage con Brettel. Lasciando
+alla sintassi un tetto di 6.6, il margine sale a **1.051**, e a scurirsi sono solo le stringhe
+(sage, L 0.417).
+
+**Lezione: l'ottimizzatore cerca la scorciatoia.** Senza la regola "il commento è il più
+recessivo", per separare i colori l'ottimizzatore **scuriva il commento** sotto il codice. Ogni
+preferenza di design che non scrivi come vincolo, prima o poi un ottimizzatore la viola.
 
 **Test.** `test/engine/optimize.test.ts` (casi in cui l'ottimo si conosce) e
 `test/theme/distinguish.test.ts` (il gate per direzione).
@@ -258,4 +270,27 @@ buona approssimazione di come **chiunque** vede il testo sottile.
 **Conseguenza pratica.** La luminanza resta l'unico canale che sopravvive sempre. Una gerarchia
 fatta solo di tinte è fragile; una fatta anche di L e di croma regge.
 
-**Test.** Le soglie a 4 visioni in `src/palette/distinguish.ts`, applicate a sintassi e velature.
+**Fonti (verificate su Crossref).** Willmer & Wright, _Nature_ 156:119–121 (1945), l'osservazione
+originale; Williams, MacLeod & Hayhoe, "Foveal tritanopia", _Vision Research_ 21:1341–1356
+(1981), che mostra come al centro della fovea manchino proprio i coni S.
+
+**Test.** Le soglie a 5 visioni in `src/palette/distinguish.ts`, applicate a sintassi e velature.
+
+## 14. Token semantici coerenti con TextMate
+
+**Intuizione.** All'apertura di un file VS Code colora con TextMate; qualche secondo dopo parte il
+language server e i token semantici prendono il sopravvento. Se i due colori non coincidono, il
+codice **cambia colore sotto gli occhi**.
+
+**Come lo controlliamo.** Per ogni tipo semantico standard (estratti dal sorgente di VS Code) e per
+sette combinazioni di modificatori calcoliamo due cose: il colore che VS Code sceglie dai nostri
+`semanticTokenColors`, con il suo stesso punteggio (100 per il tipo, +100 per ogni modificatore), e
+il colore che i nostri `tokenColors` danno allo scope TextMate corrispondente. Devono coincidere.
+
+**Esempio.** La grammatica TypeScript marca ogni nome `const` come `variable.other.constant`, e il
+nostro ruolo "costante" lo colorava di blu. Il language server lo riporta come
+`variable.readonly`, che nel tema è inchiostro: blu → inchiostro dopo un secondo. La correzione è
+togliere `variable.other.constant` dal ruolo costante. Il primo test ha trovato sei famiglie di
+salti (regexp, macro, decorator, variabili e proprietà readonly), tutte corrette.
+
+**Test.** `test/theme/semantic.test.ts`.
