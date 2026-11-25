@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { DEFICIENCIES, deltaEOKHex, MACHADO_2009, simulateHex } from '../../src/engine/index.ts';
+import {
+  BRETTEL_1997_TRITAN,
+  DEFICIENCIES,
+  deltaEOKHex,
+  MACHADO_2009,
+  simulateHex,
+} from '../../src/engine/index.ts';
 
 describe('Machado et al. 2009 CVD simulation', () => {
   it('matrix rows sum to 1, so neutrals stay neutral', () => {
-    for (const d of DEFICIENCIES) {
-      for (const row of MACHADO_2009[d]) expect(row[0] + row[1] + row[2]).toBeCloseTo(1, 5);
+    for (const m of Object.values(MACHADO_2009)) {
+      for (const row of m) expect(row[0] + row[1] + row[2]).toBeCloseTo(1, 5);
     }
   });
 
@@ -25,5 +31,31 @@ describe('Machado et al. 2009 CVD simulation', () => {
         normal / 2,
       );
     }
+  });
+});
+
+describe('Brettel, Viénot & Mollon 1997 tritanopia (two half-planes)', () => {
+  it('both projections keep white (rows sum to ~1) and the plane passes through neutrals', () => {
+    for (const m of [BRETTEL_1997_TRITAN.plane1, BRETTEL_1997_TRITAN.plane2]) {
+      for (const row of m) expect(row[0] + row[1] + row[2]).toBeCloseTo(1, 2);
+    }
+    // White lies on the separation plane (it is the neutral axis of the construction).
+    const n = BRETTEL_1997_TRITAN.separationNormal;
+    expect(Math.abs(n[0] + n[1] + n[2])).toBeLessThan(1e-4);
+  });
+
+  it('collapses blue–yellow like Machado does, and agrees with it on direction', () => {
+    const blue = '#3C6C9A';
+    const amber = '#8E5E00';
+    const normal = deltaEOKHex(blue, amber);
+    for (const d of ['tritanopia', 'tritanopiaBrettel'] as const) {
+      expect(deltaEOKHex(simulateHex(blue, d), simulateHex(amber, d))).toBeLessThan(normal);
+    }
+  });
+
+  it('is a different model: the two tritan simulations do not coincide', () => {
+    expect(simulateHex('#D97757', 'tritanopiaBrettel')).not.toBe(
+      simulateHex('#D97757', 'tritanopia'),
+    );
   });
 });

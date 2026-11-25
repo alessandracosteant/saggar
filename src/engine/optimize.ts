@@ -15,7 +15,7 @@ import { relativeLuminance } from './contrast.ts';
 import { simulateLinear, type Deficiency } from './cvd.ts';
 import { deltaEOK } from './difference.ts';
 import { gamutMap, maxChroma } from './gamut.ts';
-import { linearToOklab, oklchToLinear } from './oklab.ts';
+import { hexToOklch, linearToOklab, oklchToLinear } from './oklab.ts';
 import { bytesToSrgb, floorCeilCandidates, fromLinear, parseHex, toHex, toLinear } from './srgb.ts';
 import type { Oklab, Oklch, Srgb } from './types.ts';
 
@@ -45,6 +45,8 @@ export interface TintSearch {
    * over rounding) — e.g. "removed" must not look like "added".
    */
   readonly avoid?: readonly { readonly composite: string; readonly deltaE: number }[];
+  /** Upper bound on the composite's OKLCH chroma (a sober tint: visibility paid in luminance). */
+  readonly maxCompositeChroma?: number;
 }
 
 export interface TintResult {
@@ -138,6 +140,9 @@ function evaluateTint(
   };
   while (avoidSeen.length && !distinct(k)) if (++k > s.maxAlpha) return undefined;
   const { worst, limiting, cands, mixed } = worstDeltaE(tintRgb, k, baseRgb, s, baseSeen);
+  if (s.maxCompositeChroma !== undefined && hexToOklch(toHex(mixed)).C > s.maxCompositeChroma) {
+    return undefined;
+  }
   const ys = cands.map(relativeLuminance);
   // The text-limiting luminance: for dark text (maxY) the darkest rounding, for light text
   // (minY) the lightest one.
@@ -178,7 +183,7 @@ export function optimizeTint(s: TintSearch): TintResult {
   };
   for (const h of hues)
     for (let L = 0.3; L <= 0.951; L += 0.05)
-      for (const f of [1, 0.7, 0.4]) consider({ L, C: maxChroma(L, h) * f, h });
+      for (const f of [1, 0.7, 0.4, 0.25, 0.15, 0.08]) consider({ L, C: maxChroma(L, h) * f, h });
   if (!best)
     throw new Error(`No tint reaches ΔE ${s.deltaE} on ${s.base} within alpha ${s.maxAlpha}`);
   // Refinement around the coarse optimum, never leaving the requested hue range.

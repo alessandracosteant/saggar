@@ -13,7 +13,7 @@ import {
   type Vision,
 } from '../../src/engine/index.ts';
 
-const ALL: Vision[] = ['normal', 'protanopia', 'deuteranopia', 'tritanopia'];
+const ALL: Vision[] = ['normal', 'protanopia', 'deuteranopia', 'tritanopia', 'tritanopiaBrettel'];
 
 /** Reference implementation: plain linear scan over every alpha. */
 function linearScan(
