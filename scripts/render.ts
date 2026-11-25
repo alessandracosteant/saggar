@@ -118,7 +118,13 @@ if (import.meta.main) {
   for (const dir of Object.values(DIRECTIONS))
     for (const variant of VARIANTS) {
       const theme = buildTheme(variant, dir.id);
-      for (const sim of [undefined, 'protanopia', 'deuteranopia', 'tritanopia'] as const) {
+      for (const sim of [
+        undefined,
+        'protanopia',
+        'deuteranopia',
+        'tritanopia',
+        'tritanopiaBrettel',
+      ] as const) {
         const t = sim ? simulateTheme(theme, sim) : theme;
         const name = `${dir.id}-${variant}${sim ? '-' + sim : ''}`;
         writeFileSync(
