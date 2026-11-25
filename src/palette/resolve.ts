@@ -28,9 +28,10 @@ import {
   type Layer,
   type Oklab,
   type Oklch,
+  type TintResult,
   type Vision,
 } from '../engine/index.ts';
-import { MIN_DELTA_E } from './distinguish.ts';
+import { MIN_DELTA_E, VISIONS } from './distinguish.ts';
 import { DARK_CHROMA_SCALE, HUES, NEUTRAL_HUE, chromaFor, type Variant } from './hues.ts';
 import {
   pick,
@@ -51,12 +52,7 @@ import {
 const NEUTRAL_TEXT_CHROMA = 0.012;
 /** Retry step of the quantization rule (OKLCH lightness units). */
 const QUANTIZE_STEP = 0.001;
-export const ALL_VISIONS: readonly Vision[] = [
-  'normal',
-  'protanopia',
-  'deuteranopia',
-  'tritanopia',
-];
+export const ALL_VISIONS: readonly Vision[] = VISIONS;
 
 export interface ContrastCheck {
   /** Backdrop label, e.g. "bg" or "bg+line.highlight+selection". */
@@ -203,7 +199,19 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
     };
   };
 
+  /** Results computed for the partner of a jointly optimized tint pair. */
+  const pairResults = new Map<TokenName, ResolvedToken>();
+
   const tint = (name: TokenName, spec: TintSpec): ResolvedToken => {
+    // The partner of a pair is solved together with its leader.
+    const leader = TOKEN_NAMES.find((n) => {
+      const s: TokenSpec = TOKENS[n];
+      return s.kind === 'tint' && s.pairWith?.token === name;
+    });
+    if (leader) {
+      get(leader);
+      return pairResults.get(name)!;
+    }
     const base = get(assertToken(spec.on, name));
     const enabled =
       name === 'line.highlight' && opts.lineTint !== undefined
@@ -228,6 +236,66 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
     let colorHex: string;
     let k: number;
     let how: string;
+    if (spec.optimize && spec.pairWith) {
+      const partnerName = assertToken(spec.pairWith.token, name);
+      const partner = TOKENS[partnerName] as TintSpec;
+      const objective = variant === 'light' ? 'maxY' : 'minY';
+      const [from, to] = pick(spec.optimize, variant);
+      const [pFrom, pTo] = pick(partner.optimize!, variant);
+      const pHues: number[] = [];
+      for (let h = pFrom; h <= pTo; h += 2) pHues.push(h);
+      let best: { a: TintResult; b: TintResult; score: number } | undefined;
+      // Leader: best tint per 10° block of its range; partner: best tint that avoids it.
+      for (let h0 = from; h0 <= to; h0 += 10) {
+        const hues = [0, 2, 4, 6, 8].map((d) => h0 + d).filter((h) => h <= to);
+        let a: TintResult;
+        try {
+          a = optimizeTint({
+            base: base.hex,
+            deltaE: visibility,
+            visions,
+            objective,
+            maxAlpha: spec.maxAlpha,
+            hues,
+          });
+        } catch {
+          continue;
+        }
+        let b: TintResult;
+        try {
+          b = optimizeTint({
+            base: base.hex,
+            deltaE: pick(partner.visibility, variant),
+            visions,
+            objective,
+            maxAlpha: partner.maxAlpha,
+            hues: pHues,
+            avoid: [{ composite: a.compositeHex, deltaE: spec.pairWith.deltaE }],
+          });
+        } catch {
+          continue;
+        }
+        const score =
+          objective === 'maxY'
+            ? Math.min(a.compositeY, b.compositeY)
+            : -Math.max(a.compositeY, b.compositeY);
+        if (!best || score > best.score + 1e-12) best = { a, b, score };
+      }
+      if (!best) throw new InfeasibleError(`${name}+${partnerName}: no visible, distinct pair`);
+      const finish = (n: TokenName, r: TintResult, extra: string): ResolvedToken => ({
+        name: n,
+        kind: 'tint',
+        hex: withAlpha(r.tintHex, r.alpha),
+        actual: hexToOklch(r.tintHex),
+        checks: [],
+        alpha: r.alpha,
+        visibility: r.deltaE,
+        composite: r.compositeHex,
+        how: `jointly optimized with ${extra}: h ${r.tint.h.toFixed(0)}, α ${r.alpha}/255, limited by ${r.limitingVision}`,
+      });
+      pairResults.set(partnerName, finish(partnerName, best.b, name));
+      return finish(name, best.a, partnerName);
+    }
     if (spec.optimize) {
       const [from, to] = pick(spec.optimize, variant);
       const hues: number[] = [];
@@ -239,24 +307,18 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
         objective: variant === 'light' ? 'maxY' : 'minY',
         maxAlpha: spec.maxAlpha,
         hues,
-        avoid: (spec.distinctFrom ?? []).map((x) => ({
-          composite: get(assertToken(x.token, name)).composite!,
-          deltaE: x.deltaE,
-        })),
+        ...(spec.maxCompositeChroma === undefined
+          ? {}
+          : { maxCompositeChroma: pick(spec.maxCompositeChroma, variant) }),
       });
       colorHex = r.tintHex;
       k = r.alpha;
       how = `optimized in h ${from}–${to}: h ${r.tint.h.toFixed(0)}, α ${k}/255, limited by ${r.limitingVision}`;
     } else {
       colorHex = get(assertToken(spec.color!, name)).hex;
-      k = Math.max(
-        ...visions.map(
-          (v) =>
-            v === 'normal'
-              ? minAlphaForVisibility(colorHex, base.hex, visibility)
-              : minAlphaForVisibility(colorHex, base.hex, visibility), // neutral tints: CVD-invariant
-        ),
-      );
+      // Fixed tints are neutral (tint.neutral): greys are preserved by every CVD simulation, so
+      // normal-vision visibility is the visibility for everyone (checked in the palette tests).
+      k = minAlphaForVisibility(colorHex, base.hex, visibility);
       if (k < 0 || k > spec.maxAlpha) {
         throw new InfeasibleError(
           `${name}: visibility ${visibility} needs alpha ${k} > ${spec.maxAlpha}`,
@@ -383,8 +445,15 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
       readonly L: number;
       readonly C: number;
       readonly seen: readonly Oklab[];
+      /** Worst contrast over the code backdrops (for the hierarchy rule). */
+      readonly cr: number;
+      readonly recessive: boolean;
     }
     const seenAll = (hex: string): Oklab[] => ALL_VISIONS.map((v) => seenAs(parseHex(hex), v));
+    const cand = (hex: string, recessive: boolean): Cand => {
+      const actual = hexToOklch(hex);
+      return { hex, L: actual.L, C: actual.C, seen: seenAll(hex), cr: r.worstAll(hex), recessive };
+    };
     const members = SYNTAX_TOKENS.filter((n) => !(opts.exclude ?? []).includes(n));
     const anchorDeltaE = opts.anchorDeltaE ?? SYNTAX.anchorDeltaE;
     // Excluded members still get a color (their design value), but take no part in the group.
@@ -419,28 +488,30 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
       for (let i = 0; i <= steps; i++) {
         const target = lo + i * 0.1;
         for (const m of SYNTAX.chroma) {
+          if (m > (spec.maxChromaScale ?? Infinity)) continue;
           const C = C0 * m;
           const L = r.solveL(h, C, target).L;
           const q = quantize({ L, C, h }, { accept: r.passesAll, step: r.step });
           if (r.worstAll(q.hex) > hi + 0.05) continue; // quantization pushed it past the cap
           if (spec.anchored && deltaEOKHex(q.hex, design.hex) > anchorDeltaE) continue;
-          if (!opts2.has(q.hex)) {
-            const actual = hexToOklch(q.hex);
-            opts2.set(q.hex, { hex: q.hex, L: actual.L, C: actual.C, seen: seenAll(q.hex) });
-          }
+          if (spec.minL !== undefined && hexToOklch(q.hex).L < pick(spec.minL, variant)) continue;
+          if (!opts2.has(q.hex)) opts2.set(q.hex, cand(q.hex, !!spec.recessive));
         }
       }
-      if (!opts2.has(design.hex)) {
-        const actual = hexToOklch(design.hex);
-        opts2.set(design.hex, {
-          hex: design.hex,
-          L: actual.L,
-          C: actual.C,
-          seen: seenAll(design.hex),
-        });
+      const minL = spec.minL === undefined ? undefined : pick(spec.minL, variant);
+      if (minL !== undefined && opts2.size === 0) {
+        throw new InfeasibleError(
+          `${name}: no candidate with L ≥ ${minL} reaches ${lo}:1 on every code backdrop`,
+        );
+      }
+      if (!opts2.has(design.hex) && (minL === undefined || hexToOklch(design.hex).L >= minL)) {
+        opts2.set(design.hex, cand(design.hex, !!spec.recessive));
       }
       const options = [...opts2.values()].sort((a, b) => (a.hex < b.hex ? -1 : 1));
-      const designIdx = options.findIndex((o) => o.hex === design.hex);
+      const designIdx = Math.max(
+        0,
+        options.findIndex((o) => o.hex === design.hex),
+      );
       const designLab = hexToOklch(design.hex);
       return {
         id: name as string,
@@ -452,15 +523,19 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
     // Fixed colors syntax must also differ from.
     for (const f of SYNTAX.alsoDistinctFrom) {
       const hex = get(f).hex;
-      const actual = hexToOklch(hex);
       items.push({
         id: f,
-        options: [{ hex, L: actual.L, C: actual.C, seen: seenAll(hex) }],
+        options: [cand(hex, false)],
         design: 0,
         cost: () => 0,
       });
     }
     const result = maximin(items, (a, b) => {
+      // Hierarchy: a recessive member (the comment) has the LEAST contrast of the group. A pair
+      // that inverts it scores below every legal pair.
+      if ((a.recessive && b.cr < a.cr - 1e-9) || (b.recessive && a.cr < b.cr - 1e-9)) {
+        return { value: -1, label: 'hierarchy (comment must be the most recessive)' };
+      }
       let value = Infinity;
       let label = '';
       ALL_VISIONS.forEach((v, i) => {

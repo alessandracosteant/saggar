@@ -24,6 +24,7 @@ export const MIN_DELTA_E: Record<Vision, number> = {
   protanopia: 0.05,
   deuteranopia: 0.05,
   tritanopia: 0.05,
+  tritanopiaBrettel: 0.05,
 };
 
 export interface PairDistance {

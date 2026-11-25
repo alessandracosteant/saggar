@@ -11,6 +11,7 @@ import {
   relativeLuminance,
   solveContrastColor,
 } from '../../src/engine/index.ts';
+import { VISIONS } from '../../src/palette/distinguish.ts';
 import { HUES, VARIANTS } from '../../src/palette/hues.ts';
 import { resolvePalette } from '../../src/palette/resolve.ts';
 import {
@@ -58,7 +59,6 @@ describe.each(CASES)('%s palette, direction %s', (variant, dirId) => {
   it('syntax tokens meet 4.5:1 on every code backdrop and stay within the range cap', () => {
     const [, cap] = SYNTAX.range[variant];
     for (const n of SYNTAX_TOKENS) {
-      if (d.exclude.includes(n)) continue;
       const checks = p.tokens[n].checks;
       expect(checks.length, n).toBe(SYNTAX.on.length);
       for (const c of checks) {
@@ -144,7 +144,7 @@ describe('property: random text specs resolve within gamut and above their minim
 describe('diff tints: "removed" never looks like "added"', () => {
   it.each(CASES)('%s/%s: ΔE_OK ≥ 0.04 between composites in every vision', (variant, dirId) => {
     const t = paletteFor(variant, DIRECTIONS[dirId]).tokens;
-    for (const v of ['normal', 'protanopia', 'deuteranopia', 'tritanopia'] as const) {
+    for (const v of VISIONS) {
       const a = parseHex(t['diff.add'].composite!);
       const b = parseHex(t['diff.remove'].composite!);
       expect(deltaEOK(seenAs(a, v), seenAs(b, v)), v).toBeGreaterThanOrEqual(0.04);

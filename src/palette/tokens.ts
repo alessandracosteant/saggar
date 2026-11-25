@@ -78,8 +78,14 @@ export interface TintSpec {
   readonly visions: 'normal' | 'all';
   /** A disabled tint has alpha 0 (used where a border replaces it). */
   readonly enabled?: PerVariant<boolean>;
-  /** Composites (of other tints on the same surface) this one must stay distinct from. */
-  readonly distinctFrom?: readonly { readonly token: TokenRef; readonly deltaE: number }[];
+  /**
+   * Optimize together with another tint (same surface): both stay visible, their composites stay
+   * ΔE_OK ≥ deltaE apart in every vision, and the WORSE of the two objectives is optimized.
+   * Optimizing them one after the other forces the second one to pay for the first.
+   */
+  readonly pairWith?: { readonly token: TokenRef; readonly deltaE: number };
+  /** Upper bound on the composite's chroma (sobriety: visibility paid in luminance instead). */
+  readonly maxCompositeChroma?: PerVariant<number>;
 }
 
 /**
@@ -95,6 +101,12 @@ export interface SyntaxSpec {
   readonly design: PerVariant<number>;
   /** Stay within ΔE_OK ≤ SYNTAX.anchorDeltaE of the design color (used for clay). */
   readonly anchored?: boolean;
+  /** Upper bound on the chroma multiplier (clay: 1.0 — more is rust, not terracotta). */
+  readonly maxChromaScale?: number;
+  /** Lower bound on lightness, per variant (optional design constraint). */
+  readonly minL?: PerVariant<number>;
+  /** Must have the least contrast of the syntax group (comments). */
+  readonly recessive?: boolean;
 }
 
 export type TokenSpec = SurfaceSpec | TextSpec | TintSpec | SyntaxSpec;
@@ -125,11 +137,15 @@ export const SYNTAX = {
    * Allowed contrast on the WORST backdrop: [min, cap]. The light cap is tight on purpose
    * (Phase 2 decision): hierarchy is expressed with chroma and fontStyle, not by darkening.
    */
-  range: { light: [4.5, 5.0], dark: [4.5, 7.5] } as const,
+  // Light was [4.5, 5.0] (Phase 2). With Brettel's tritanopia and clay chroma ≤ 1.0×, no light
+  // palette in that range meets the thresholds; 6.6 is the smallest cap that does (only the
+  // strings go darker; see docs/math.md §11).
+  range: { light: [4.5, 6.6], dark: [4.5, 7.5] } as const,
   /** Chroma multipliers the optimizer may use, around each token's design chroma. */
   chroma: [0.7, 0.85, 1, 1.15, 1.3] as const,
   /** Clay stays recognizably clay. */
-  anchorDeltaE: 0.02,
+  // Phase 2 checkpoint: 0.04 (0.02 leaves the light variant at 0.93 of the thresholds).
+  anchorDeltaE: 0.04,
   /** Fixed colors that syntax must also be distinguishable from. */
   alsoDistinctFrom: ['fg'] as const,
 } as const;
@@ -178,9 +194,11 @@ export const TOKENS = {
     visibility: 0.06,
     maxAlpha: 0x60,
     visions: 'all',
-    // Light: warm "highlighter" (the free optimum is lime, 0.009 L better: see the report).
-    // Dark: blue/indigo, where chroma is almost free in luminance.
-    optimize: { light: [40, 110], dark: [200, 300] },
+    // Light: warm "highlighter" (the free optimum is lime, 0.009 L better: docs/math.md §10).
+    // Dark: a sober blue, at the knee of the Pareto curve (composite chroma → text floor):
+    // C 0.04 costs +0.022 L of text floor against the saturated indigo optimum (C 0.136).
+    optimize: { light: [40, 110], dark: [245, 255] },
+    maxCompositeChroma: { light: Infinity, dark: 0.04 },
   },
   // Find matches: a light tint plus a clay border on the current match (clay = "where you are",
   // like the cursor). A strong tint made it the binding backdrop for all syntax in light.
@@ -198,8 +216,10 @@ export const TOKENS = {
     visibility: 0.04,
     maxAlpha: 0x50,
     visions: 'all',
-    // Not green: added = teal/blue side, removed = crimson. Separable under every CVD.
-    optimize: { light: [190, 230], dark: [190, 230] },
+    // Not green: added = teal/blue side, removed = crimson/salmon. "Removed" must never look
+    // like "added", for anyone: the pair is optimized jointly.
+    optimize: { light: [160, 270], dark: [160, 270] },
+    pairWith: { token: 'diff.remove', deltaE: 0.04 },
   },
   'diff.remove': {
     kind: 'tint',
@@ -207,9 +227,7 @@ export const TOKENS = {
     visibility: 0.04,
     maxAlpha: 0x50,
     visions: 'all',
-    optimize: { light: [10, 30], dark: [10, 30] },
-    // "Removed" must never look like "added", for anyone.
-    distinctFrom: [{ token: 'diff.add', deltaE: 0.04 }],
+    optimize: { light: [0, 32], dark: [0, 32] },
   },
   'list.active': {
     kind: 'tint',
@@ -346,17 +364,25 @@ export const TOKENS = {
   },
 
   // ── syntax group (5 hues + neutral comment), solved jointly ──────────────────
-  'syntax.comment': { kind: 'syntax', hue: 'neutral', C: 0.02, design: 4.5 },
+  'syntax.comment': {
+    kind: 'syntax',
+    hue: 'neutral',
+    C: 0.02,
+    design: 4.5,
+    // The comment is always the most recessive syntax color (least contrast). Without this rule
+    // the optimizer separated colors by darkening the comment below the code.
+    recessive: true,
+  },
   'syntax.clay': {
     kind: 'syntax',
     hue: 'clay',
     C: 0.131,
     design: { light: 4.75, dark: 5.2 },
     anchored: true,
+    maxChromaScale: 1,
   },
   'syntax.sage': { kind: 'syntax', hue: 'sage', C: 0.09, design: { light: 4.75, dark: 5.8 } },
   'syntax.plum': { kind: 'syntax', hue: 'plum', C: 0.09, design: { light: 4.75, dark: 6.0 } },
-  'syntax.teal': { kind: 'syntax', hue: 'teal', C: 0.075, design: { light: 4.75, dark: 6.4 } },
   'syntax.blue': { kind: 'syntax', hue: 'blue', C: 0.09, design: { light: 4.75, dark: 7.0 } },
 } as const satisfies Record<string, TokenSpec>;
 
