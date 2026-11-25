@@ -14,7 +14,7 @@ export interface TokenColorRule {
 }
 
 export interface SemanticStyle {
-  readonly foreground: string;
+  readonly foreground?: string;
   readonly italic?: boolean;
   readonly bold?: boolean;
   readonly underline?: boolean;
@@ -33,7 +33,8 @@ export interface VscodeTheme {
 export const THEME_NAME: Record<Variant, string> = { light: 'Saggar Light', dark: 'Saggar Dark' };
 
 export function paletteFor(variant: Variant, d: Direction): Palette {
-  return resolvePalette(variant, { exclude: d.exclude, anchorDeltaE: d.anchorDeltaE });
+  void d; // one direction today; the signature keeps room for more
+  return resolvePalette(variant);
 }
 
 /** TextMate fontStyle string. An explicit '' resets inherited styles (e.g. italic comments). */
@@ -73,7 +74,8 @@ export function buildTheme(variant: Variant, directionId: Direction['id']): Vsco
       };
     }
   }
-  semanticTokenColors['*.deprecated'] = { foreground: hex(d.roles.variable), strikethrough: true };
+  // Deprecation only strikes through; it must not change any color.
+  semanticTokenColors['*.deprecated'] = { strikethrough: true };
   return {
     name: THEME_NAME[variant],
     type: variant,

@@ -39,7 +39,7 @@ const hasWord = (content: string, word: string): boolean =>
     .split(/[\s();.,:=]+/)
     .includes(word);
 
-describe.each(['ink', 'glaze'] as const)('scope resolution, direction %s', (dirId) => {
+describe.each(['ink'] as const)('scope resolution, direction %s', (dirId) => {
   it('declarations (and Markdown headings) are clay; calls and uses are not', async () => {
     const theme = buildTheme('light', dirId);
     const clay = paletteFor('light', DIRECTIONS[dirId]).tokens['syntax.clay'].hex;

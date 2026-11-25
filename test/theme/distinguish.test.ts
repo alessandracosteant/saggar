@@ -30,12 +30,11 @@ function worstPair(variant: 'light' | 'dark', dirId: keyof typeof DIRECTIONS) {
 
 /**
  * Release gate: every pair of syntax colors used by a direction is at least MIN_DELTA_E apart
- * in every vision (on quantized hexes). Known infeasible combinations are listed explicitly as
- * `it.fails` — CI refuses to tag a release while any `it.fails` remains.
+ * in every vision, Brettel's tritanopia included (on quantized hexes). A known violation must
+ * be written as an explicit `it.fails` — and CI refuses to tag a release while one exists.
  */
-const KNOWN_INFEASIBLE = new Set(['light/glaze']);
 
-describe('syntax distinguishability (ΔE_OK on quantized hex, normal + 3 dichromacies)', () => {
+describe('syntax distinguishability (ΔE_OK on quantized hex, normal + 3 dichromacies, tritan with 2 models)', () => {
   for (const variant of VARIANTS)
     for (const dirId of Object.keys(DIRECTIONS) as (keyof typeof DIRECTIONS)[]) {
       const name = `${variant}/${dirId}: every used syntax pair ≥ threshold`;
@@ -43,13 +42,12 @@ describe('syntax distinguishability (ΔE_OK on quantized hex, normal + 3 dichrom
         const w = worstPair(variant, dirId);
         expect(w.ratio, w.label).toBeGreaterThanOrEqual(1);
       };
-      if (KNOWN_INFEASIBLE.has(`${variant}/${dirId}`)) it.fails(name, body);
-      else it(name, body);
+      it(name, body);
     }
 
-  it('roles only use colors that take part in the ΔE check (no excluded token)', () => {
+  it('roles only use colors that take part in the ΔE check (syntax group or fg)', () => {
     for (const d of Object.values(DIRECTIONS)) {
-      for (const r of ROLES) expect(d.exclude, `${d.id}.${r}`).not.toContain(d.roles[r].color);
+      for (const r of ROLES) expect(d.roles[r].color, `${d.id}.${r}`).toMatch(/^(syntax\.|fg$)/);
     }
   });
 });

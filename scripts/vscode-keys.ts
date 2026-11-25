@@ -204,3 +204,41 @@ console.log(
   `VS Code ${version}: ${sorted.length} keys. dark → literal ${count('literal', 'dark')}, derived ${count('derived', 'dark')}, none ${count('none', 'dark')}; ` +
     `light → literal ${count('literal', 'light')}, derived ${count('derived', 'light')}, none ${count('none', 'light')}`,
 );
+
+// ── semantic token registry: type → TextMate scopes VS Code probes when a theme has no rule ──
+{
+  const file = join(SRC, 'src/vs/platform/theme/common/tokenClassificationRegistry.ts');
+  const text = readFileSync(file, 'utf8');
+  const parseScopes = (expr: string | undefined): string[][] =>
+    expr && expr.trim().startsWith('[')
+      ? [...expr.matchAll(/\[([^[\]]*)\]/g)].map((m) =>
+          [...m[1]!.matchAll(/'([^']+)'/g)].map((s) => s[1]!),
+        )
+      : [];
+  const types: Record<string, string[][]> = {};
+  const deprecated: string[] = [];
+  const defaults: Record<string, string[][]> = {};
+  for (const m of text.matchAll(/\n\tregisterTokenType\(/g)) {
+    const args = callArgs(text, m.index + '\n\tregisterTokenType'.length);
+    const id = /^'([^']+)'$/.exec(args[0] ?? '')?.[1];
+    if (!id) continue;
+    types[id] = parseScopes(args[2]);
+    if (args[4]) deprecated.push(id);
+  }
+  for (const m of text.matchAll(/\n\tregisterTokenStyleDefault\(/g)) {
+    const args = callArgs(text, m.index + '\n\tregisterTokenStyleDefault'.length);
+    const sel = /^'([^']+)'$/.exec(args[0] ?? '')?.[1];
+    if (sel) defaults[sel] = parseScopes(args[1]);
+  }
+  const modifiers = [...text.matchAll(/registry\.registerTokenModifier\('([^']+)'/g)].map(
+    (m) => m[1]!,
+  );
+  writeFileSync(
+    join(ROOT, 'data', 'vscode-semantic.json'),
+    JSON.stringify({ vscodeVersion: version, types, deprecated, modifiers, defaults }, null, 1) +
+      '\n',
+  );
+  console.log(
+    `semantic: ${Object.keys(types).length} types, ${modifiers.length} modifiers, ${Object.keys(defaults).length} defaults`,
+  );
+}

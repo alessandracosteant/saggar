@@ -76,14 +76,16 @@ export const SCOPES: Record<Role, readonly string[]> = {
     'string.template',
     'string.unquoted.plain.out.yaml',
   ],
-  regexp: ['string.regexp'],
+  // constant.regexp is VS Code's semantic fallback for `regexp` (test/theme/semantic.test.ts).
+  regexp: ['string.regexp', 'constant.regexp'],
   escape: ['constant.character.escape', 'constant.character'],
   number: ['constant.numeric'],
   constant: [
     'constant',
     'constant.language',
     'constant.other',
-    'variable.other.constant',
+    // Not variable.other.constant: TypeScript puts it on every `const` name, which a language
+    // server then reports as a plain readonly variable (ink) — the color would jump.
     'variable.other.enummember',
     'support.constant',
     'constant.language.boolean',
@@ -147,6 +149,9 @@ export const SCOPES: Record<Role, readonly string[]> = {
     'meta.attribute.rust',
     'entity.name.function.macro',
     'support.function.macro',
+    // VS Code's semantic fallbacks for `decorator` and `macro`.
+    'entity.name.decorator',
+    'entity.name.function.preprocessor',
   ],
   heading: ['markup.heading', 'entity.name.section', 'punctuation.definition.heading'],
   link: ['markup.underline.link', 'string.other.link', 'markup.link'],
@@ -171,7 +176,12 @@ export const SEMANTIC: Partial<Record<Role, readonly string[]>> = {
   string: ['string'],
   regexp: ['regexp'],
   number: ['number'],
-  constant: ['enumMember', 'variable.defaultLibrary.readonly', 'boolean'],
+  constant: [
+    'enumMember',
+    'variable.defaultLibrary.readonly',
+    'property.defaultLibrary.readonly',
+    'boolean',
+  ],
   function: ['function', 'method'],
   declaration: [
     'function.declaration',
