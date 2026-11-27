@@ -39,14 +39,17 @@ The first publication is done by hand. After it, tagged releases can publish thr
    publication.
 3. `npx ovsx create-namespace <publisher> -p <token>`
 4. `npx ovsx publish --packagePath saggar.vsix -p <token>`
-5. Optionally claim verified ownership of the namespace (Namespace Access page).
+5. Claim verified ownership of the namespace (Namespace Access page). Open VSX requires a
+   verified namespace, owned by you, before it lets you register a trusted publisher.
 6. Delete the token when done.
 
 ## Afterwards: automatic publication on tags
 
-1. **Marketplace Trusted Publishing.** Publisher page → _Trusted Publishing_ → _Create_: repository
-   owner, repository `saggar`, workflow `release.yml`, no environment.
-2. **Open VSX trusted publisher.** https://open-vsx.org/user-settings/trusted-publishers → register
+1. **Marketplace Trusted Publishing** (after the first upload by hand: whether OIDC can create a
+   new extension is not documented). Publisher page → _Trusted Publishing_ → _Create_: repository
+   owner, repository `claudecolor`, workflow `release.yml`, no environment.
+2. **Open VSX trusted publisher** (needs the verified namespace and the first version, published
+   with the token above). https://open-vsx.org/user-settings/trusted-publishers → register
    the same repository and workflow for the namespace (for a private repository, pass the
    one-time registration code on the first run).
 3. **Enable.** Repository → Settings → Variables → `PUBLISH = true`.
