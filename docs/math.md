@@ -215,7 +215,8 @@ VS Code (Electron/Chromium) blends translucent colors on the **encoded** values:
 
 $$c = \alpha\, c_\text{fg} + (1 - \alpha)\, c_\text{bg} \quad \text{(per channel, gamma-encoded)}$$
 
-**TODO:** confirm with a pixel readback from a real VS Code screenshot (Phase 3).
+**TODO:** confirm with a pixel readback from a real VS Code screenshot — a step of
+[manual-qa.md](manual-qa.md) (expected `#FBE7A1` for a selected word in Saggar Light).
 
 Example: selection `#5484B4` at α = 42/255 on `#FAF9F5` → `#DFE6EA`. Blending in linear light
 would give `#E9EBEC` instead, a visibly different color, so the choice matters.

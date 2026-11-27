@@ -297,3 +297,29 @@ togliere `variable.other.constant` dal ruolo costante. Il primo test ha trovato 
 salti (regexp, macro, decorator, variabili e proprietà readonly), tutte corrette.
 
 **Test.** `test/theme/semantic.test.ts`.
+
+## 15. L'audit indipendente: non fidarsi del proprio generatore
+
+**Intuizione.** Il generatore verifica i colori che _lui_ sa di usare, sugli sfondi che _lui_ sa
+di produrre. Ma il tema finale è un JSON con quasi 500 chiavi, e un errore di mappatura (il colore
+giusto sulla chiave sbagliata) sfugge a ogni test sul generatore. L'audit parte invece dal
+**file prodotto**: ricostruisce le coppie testo/sfondo dai nomi delle chiavi
+(`X.foreground ↔ X.background`, oppure il contenitore in cui la chiave è disegnata), compone le
+velature e ricalcola tutto da zero.
+
+**Formula.** Per ogni coppia: contrasto WCAG nel caso peggiore sugli arrotondamenti del composito,
+con soglia 7 (testo principale), 4.5 (testo) o 3 (indicatori). Per la sintassi: ogni colore su
+ogni sfondo del codice, più la matrice ΔE_OK in cinque visioni.
+
+**Esempio.** Al primo giro l'audit ha trovato tre problemi che i 90 test esistenti non vedevano:
+
+- il comando slash della chat in clay su una velatura, a 4.16:1;
+- i file ignorati da git a 2.40:1, perché usavano il grigio "disabilitato", che WCAG esenta. Ma un
+  file ignorato non è un controllo disabilitato: è testo;
+- il breakpoint disabilitato, sotto 3:1.
+
+Tutti e tre sono errori di **mappatura**, non di calcolo.
+
+**Lezione.** Il test più utile è quello che **non condivide le ipotesi** del codice che controlla.
+
+**Test.** `test/theme/audit.test.ts`; il report è `docs/contrast-report.md` (`npm run audit`).

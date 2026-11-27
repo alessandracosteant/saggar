@@ -72,22 +72,27 @@ for (const variant of VARIANTS) {
       `| ${VISION_LABEL[v]} | ${worst.deltaE.toFixed(3)} | ${worst.min.toFixed(2)} | ${sw(worst.a)} – ${sw(worst.b)} | ${ok ? 'pass' : '**FAIL**'} |`,
     );
   }
-  lines.push('', '<details><summary>Full ΔE_OK matrix (normal vision)</summary>', '');
-  lines.push(
-    `| | ${d.colors.map(sw).join(' | ')} |`,
-    `| --- | ${d.colors.map(() => '---:').join(' | ')} |`,
-  );
-  for (let i = 0; i < d.colors.length; i++) {
-    const row = d.colors.map((_, j) => {
-      if (i === j) return '·';
-      const [a, b] = [d.colors[Math.min(i, j)]!, d.colors[Math.max(i, j)]!];
-      return d.cells
-        .find((c) => c.vision === 'normal' && c.a === a && c.b === b)!
-        .deltaE.toFixed(3);
-    });
-    lines.push(`| ${sw(d.colors[i]!)} ${d.names[i]} | ${row.join(' | ')} |`);
+  for (const v of Object.keys(VISION_LABEL)) {
+    lines.push(
+      '',
+      `<details><summary>Full ΔE_OK matrix — ${VISION_LABEL[v]} (threshold ${v === 'normal' ? '0.10' : '0.05'})</summary>`,
+      '',
+    );
+    lines.push(
+      `| | ${d.colors.map(sw).join(' | ')} |`,
+      `| --- | ${d.colors.map(() => '---:').join(' | ')} |`,
+    );
+    for (let i = 0; i < d.colors.length; i++) {
+      const row = d.colors.map((_, j) => {
+        if (i === j) return '·';
+        const [a, b] = [d.colors[Math.min(i, j)]!, d.colors[Math.max(i, j)]!];
+        return d.cells.find((c) => c.vision === v && c.a === a && c.b === b)!.deltaE.toFixed(3);
+      });
+      lines.push(`| ${sw(d.colors[i]!)} ${d.names[i]} | ${row.join(' | ')} |`);
+    }
+    lines.push('', '</details>');
   }
-  lines.push('', '</details>', '');
+  lines.push('');
 
   // Tints.
   const tints = auditTints(theme);

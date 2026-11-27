@@ -27,7 +27,7 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | tritanopia (Machado 2009) | 0.071 | 0.05 | `#69675C` – `#844C7F` | pass |
 | tritanopia (Brettel 1997) | 0.051 | 0.05 | `#69675C` – `#844C7F` | pass |
 
-<details><summary>Full ΔE_OK matrix (normal vision)</summary>
+<details><summary>Full ΔE_OK matrix — normal vision (threshold 0.10)</summary>
 
 | | `#69675C` | `#844C7F` | `#191711` | `#3C5607` | `#2D669B` | `#9F5036` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -37,6 +37,58 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | `#3C5607` string/regexp/code | 0.131 | 0.220 | 0.232 | · | 0.199 | 0.185 |
 | `#2D669B` escape/number/constant/… | 0.120 | 0.135 | 0.315 | 0.199 | · | 0.210 |
 | `#9F5036` declaration/heading/deleted/… | 0.105 | 0.123 | 0.335 | 0.185 | 0.210 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — protanopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#69675C` | `#844C7F` | `#191711` | `#3C5607` | `#2D669B` | `#9F5036` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#69675C` comment/quote | · | 0.090 | 0.306 | 0.109 | 0.107 | 0.056 |
+| `#844C7F` keyword/storage/tag/… | 0.090 | · | 0.281 | 0.160 | 0.055 | 0.125 |
+| `#191711` operator/punctuation/function/… | 0.306 | 0.281 | · | 0.236 | 0.334 | 0.274 |
+| `#3C5607` string/regexp/code | 0.109 | 0.160 | 0.236 | · | 0.200 | 0.055 |
+| `#2D669B` escape/number/constant/… | 0.107 | 0.055 | 0.334 | 0.200 | · | 0.156 |
+| `#9F5036` declaration/heading/deleted/… | 0.056 | 0.125 | 0.274 | 0.055 | 0.156 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — deuteranopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#69675C` | `#844C7F` | `#191711` | `#3C5607` | `#2D669B` | `#9F5036` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#69675C` comment/quote | · | 0.064 | 0.308 | 0.111 | 0.123 | 0.063 |
+| `#844C7F` keyword/storage/tag/… | 0.064 | · | 0.299 | 0.145 | 0.060 | 0.127 |
+| `#191711` operator/punctuation/function/… | 0.308 | 0.299 | · | 0.226 | 0.305 | 0.334 |
+| `#3C5607` string/regexp/code | 0.111 | 0.145 | 0.226 | · | 0.192 | 0.112 |
+| `#2D669B` escape/number/constant/… | 0.123 | 0.060 | 0.305 | 0.192 | · | 0.185 |
+| `#9F5036` declaration/heading/deleted/… | 0.063 | 0.127 | 0.334 | 0.112 | 0.185 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — tritanopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#69675C` | `#844C7F` | `#191711` | `#3C5607` | `#2D669B` | `#9F5036` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#69675C` comment/quote | · | 0.071 | 0.307 | 0.099 | 0.094 | 0.136 |
+| `#844C7F` keyword/storage/tag/… | 0.071 | · | 0.304 | 0.132 | 0.161 | 0.076 |
+| `#191711` operator/punctuation/function/… | 0.307 | 0.304 | · | 0.217 | 0.315 | 0.350 |
+| `#3C5607` string/regexp/code | 0.099 | 0.132 | 0.217 | · | 0.109 | 0.199 |
+| `#2D669B` escape/number/constant/… | 0.094 | 0.161 | 0.315 | 0.109 | · | 0.229 |
+| `#9F5036` declaration/heading/deleted/… | 0.136 | 0.076 | 0.350 | 0.199 | 0.229 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — tritanopia (Brettel 1997) (threshold 0.05)</summary>
+
+| | `#69675C` | `#844C7F` | `#191711` | `#3C5607` | `#2D669B` | `#9F5036` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#69675C` comment/quote | · | 0.051 | 0.307 | 0.095 | 0.091 | 0.107 |
+| `#844C7F` keyword/storage/tag/… | 0.051 | · | 0.295 | 0.103 | 0.135 | 0.065 |
+| `#191711` operator/punctuation/function/… | 0.307 | 0.295 | · | 0.216 | 0.301 | 0.337 |
+| `#3C5607` string/regexp/code | 0.095 | 0.103 | 0.216 | · | 0.099 | 0.164 |
+| `#2D669B` escape/number/constant/… | 0.091 | 0.135 | 0.301 | 0.099 | · | 0.194 |
+| `#9F5036` declaration/heading/deleted/… | 0.107 | 0.065 | 0.337 | 0.164 | 0.194 | · |
 
 </details>
 
@@ -298,7 +350,7 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | tritanopia (Machado 2009) | 0.074 | 0.05 | `#AABA93` – `#8BB7E5` | pass |
 | tritanopia (Brettel 1997) | 0.059 | 0.05 | `#AABA93` – `#8BB7E5` | pass |
 
-<details><summary>Full ΔE_OK matrix (normal vision)</summary>
+<details><summary>Full ΔE_OK matrix — normal vision (threshold 0.10)</summary>
 
 | | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -308,6 +360,58 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | `#AABA93` string/regexp/code | 0.123 | 0.155 | 0.173 | · | 0.123 | 0.165 |
 | `#8BB7E5` escape/number/constant/… | 0.146 | 0.123 | 0.191 | 0.123 | · | 0.218 |
 | `#D1785B` declaration/heading/deleted/… | 0.115 | 0.132 | 0.292 | 0.165 | 0.218 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — protanopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.082 | 0.281 | 0.128 | 0.158 | 0.063 |
+| `#C58EBF` keyword/storage/tag/… | 0.082 | · | 0.250 | 0.136 | 0.094 | 0.145 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.250 | · | 0.164 | 0.167 | 0.324 |
+| `#AABA93` string/regexp/code | 0.128 | 0.136 | 0.164 | · | 0.121 | 0.160 |
+| `#8BB7E5` escape/number/constant/… | 0.158 | 0.094 | 0.167 | 0.121 | · | 0.218 |
+| `#D1785B` declaration/heading/deleted/… | 0.063 | 0.145 | 0.324 | 0.160 | 0.218 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — deuteranopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.082 | 0.281 | 0.120 | 0.140 | 0.072 |
+| `#C58EBF` keyword/storage/tag/… | 0.082 | · | 0.225 | 0.100 | 0.059 | 0.129 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.225 | · | 0.168 | 0.198 | 0.269 |
+| `#AABA93` string/regexp/code | 0.120 | 0.100 | 0.168 | · | 0.124 | 0.102 |
+| `#8BB7E5` escape/number/constant/… | 0.140 | 0.059 | 0.198 | 0.124 | · | 0.182 |
+| `#D1785B` declaration/heading/deleted/… | 0.072 | 0.129 | 0.269 | 0.102 | 0.182 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — tritanopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.091 | 0.281 | 0.115 | 0.138 | 0.148 |
+| `#C58EBF` keyword/storage/tag/… | 0.091 | · | 0.229 | 0.098 | 0.158 | 0.098 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.229 | · | 0.168 | 0.196 | 0.302 |
+| `#AABA93` string/regexp/code | 0.115 | 0.098 | 0.168 | · | 0.074 | 0.190 |
+| `#8BB7E5` escape/number/constant/… | 0.138 | 0.158 | 0.196 | 0.074 | · | 0.252 |
+| `#D1785B` declaration/heading/deleted/… | 0.148 | 0.098 | 0.302 | 0.190 | 0.252 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — tritanopia (Brettel 1997) (threshold 0.05)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.077 | 0.281 | 0.118 | 0.128 | 0.119 |
+| `#C58EBF` keyword/storage/tag/… | 0.077 | · | 0.225 | 0.080 | 0.121 | 0.084 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.225 | · | 0.164 | 0.185 | 0.291 |
+| `#AABA93` string/regexp/code | 0.118 | 0.080 | 0.164 | · | 0.059 | 0.163 |
+| `#8BB7E5` escape/number/constant/… | 0.128 | 0.121 | 0.185 | 0.059 | · | 0.203 |
+| `#D1785B` declaration/heading/deleted/… | 0.119 | 0.084 | 0.291 | 0.163 | 0.203 | · |
 
 </details>
 
