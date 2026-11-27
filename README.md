@@ -27,7 +27,17 @@ codium --install-extension saggar.saggar
 
 **From a `.vsix` file** — Extensions view → `…` → _Install from VSIX…_
 
-Then pick **Saggar Light** or **Saggar Dark** with `Preferences: Color Theme`.
+Then pick a theme with `Preferences: Color Theme`: **Saggar Light**, **Saggar Dark**, **Saggar
+Terracotta Light** or **Saggar Terracotta Dark**.
+
+### Two pairs
+
+- **Saggar** — quiet. Most code is ink; terracotta marks only declarations and headings.
+- **Saggar Terracotta** — warm. Terracotta keywords and declarations, ochre-brown strings and
+  numbers, parchment and umber surfaces, a terracotta status bar. One cool note — slate-grey
+  comments — is what keeps an almost all-warm palette distinguishable for every vision.
+
+![Saggar Terracotta Light and Saggar Terracotta Dark](docs/images/terracotta.png)
 
 ### Follow the operating system's light/dark setting
 
@@ -37,6 +47,8 @@ Then pick **Saggar Light** or **Saggar Dark** with `Preferences: Color Theme`.
 "workbench.preferredLightColorTheme": "Saggar Light"
 ```
 
+(or `Saggar Terracotta Dark` / `Saggar Terracotta Light`).
+
 ## Why it's different
 
 Most themes are JSON files written by hand. Saggar's are **generated** from a small set of color
@@ -45,7 +57,7 @@ _specifications_ (hue, chroma and a constraint), by an engine that solves for th
 - **Contrast verified by construction.** Main text ≥ 7:1, every syntax color — comments included —
   ≥ 4.5:1, focus and other indicators ≥ 3:1 (WCAG 2.x). Not just on the background: also under the
   selection, the current line, find matches and diff highlights, where text actually sits. An
-  independent audit of the generated files re-checks 223 pairs per variant:
+  independent audit of the generated files re-checks 200+ pairs per theme:
   [contrast report](docs/contrast-report.md).
 - **Distinguishable for everyone.** Syntax colors stay apart (ΔE_OK) under simulated protanopia,
   deuteranopia and tritanopia — the latter with two models, because on thin text everyone is a
@@ -58,9 +70,9 @@ _specifications_ (hue, chroma and a constraint), by an engine that solves for th
   in the middle of the terracotta. [Coverage](docs/coverage.md).
 - **No color jumps.** When a language server starts, semantic highlighting takes over from
   TextMate. Every standard semantic token type is tested to get the same color either way.
-- **Restraint by rule.** Four hues in the syntax; terracotta only for declarations, headings, the
-  cursor and focus; the comment is always the quietest color; italic is never the only
-  difference between two kinds of token.
+- **Restraint by rule.** In Saggar, four hues in the syntax and terracotta only for declarations,
+  headings, the cursor and focus; in both pairs the comment is always the quietest color and
+  italic is never the only difference between two kinds of token.
 
 The math, with derivations and sources, is in [docs/math.md](docs/math.md).
 
@@ -77,6 +89,8 @@ Saggar does not ship fonts. Good free monospace companions:
 - **Contrast is WCAG 2.x**, not APCA (whose license does not allow use outside web content).
 - **Light syntax colors sit between 4.5:1 and 6.6:1.** Strings are the darkest, so that all colors
   stay distinguishable for every vision type while still readable under every highlight.
+- **Terracotta cannot be all-warm.** With only warm hues (terracotta, rust, brown, amber) no palette
+  met the distinguishability thresholds; the slate-grey comments are the price.
 - **Color vision deficiency is simulated**, not measured: Machado et al. 2009 and Brettel et al.
   1997 are models of dichromacy, and real perception varies.
 - **TextMate grammars differ by language.** Declarations are recognized in TypeScript/JavaScript,

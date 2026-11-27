@@ -42,6 +42,16 @@
         "label": "Saggar Light",
         "uiTheme": "vs",
         "path": "./themes/saggar-light.json"
+      },
+      {
+        "label": "Saggar Terracotta Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/saggar-terracotta-dark.json"
+      },
+      {
+        "label": "Saggar Terracotta Light",
+        "uiTheme": "vs",
+        "path": "./themes/saggar-terracotta-light.json"
       }
     ]
   },

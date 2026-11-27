@@ -30,12 +30,20 @@ export interface VscodeTheme {
   readonly semanticTokenColors: Readonly<Record<string, string | SemanticStyle>>;
 }
 
-export const THEME_NAME: Record<Variant, string> = { light: 'Saggar Light', dark: 'Saggar Dark' };
-
 export function paletteFor(variant: Variant, d: Direction): Palette {
-  void d; // one direction today; the signature keeps room for more
-  return resolvePalette(variant);
+  return resolvePalette(variant, { flavor: d.flavor });
 }
+
+/** Every theme file the extension ships: one per direction × variant. */
+export const THEME_FILES = Object.values(DIRECTIONS).flatMap((d) =>
+  (['dark', 'light'] as const).map((variant) => ({
+    direction: d.id,
+    variant,
+    label: d.label[variant],
+    uiTheme: variant === 'dark' ? 'vs-dark' : 'vs',
+    path: `./themes/${d.file}-${variant}.json`,
+  })),
+);
 
 /** TextMate fontStyle string. An explicit '' resets inherited styles (e.g. italic comments). */
 function fontStyle(s: RoleStyle): string {
@@ -77,7 +85,7 @@ export function buildTheme(variant: Variant, directionId: Direction['id']): Vsco
   // Deprecation only strikes through; it must not change any color.
   semanticTokenColors['*.deprecated'] = { strikethrough: true };
   return {
-    name: THEME_NAME[variant],
+    name: d.label[variant],
     type: variant,
     semanticHighlighting: true,
     colors: workbenchColors(p, d),

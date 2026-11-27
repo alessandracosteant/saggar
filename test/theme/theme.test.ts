@@ -1,23 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { VARIANTS } from '../../src/palette/hues.ts';
 import { coverage } from '../../src/theme/coverage.ts';
-import { DEFAULT_DIRECTION, DIRECTIONS } from '../../src/theme/directions.ts';
+import { DIRECTIONS } from '../../src/theme/directions.ts';
 import { ROLES, type Role } from '../../src/theme/roles.ts';
-import { buildTheme, serializeTheme } from '../../src/theme/vscode.ts';
+import { buildTheme, serializeTheme, THEME_FILES } from '../../src/theme/vscode.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 
 describe('generated theme files', () => {
-  for (const variant of VARIANTS) {
-    it(`themes/saggar-${variant}.json is exactly the generator output (run \`npm run build\`)`, () => {
-      const committed = readFileSync(join(ROOT, 'themes', `saggar-${variant}.json`), 'utf8');
-      expect(committed).toBe(serializeTheme(buildTheme(variant, DEFAULT_DIRECTION)));
+  for (const f of THEME_FILES) {
+    it(`${f.path} is exactly the generator output (run \`npm run build\`)`, () => {
+      const committed = readFileSync(join(ROOT, f.path), 'utf8');
+      expect(committed).toBe(serializeTheme(buildTheme(f.variant, f.direction)));
     });
 
-    it(`${variant}: no VS Code literal color leaks through, no unknown keys`, () => {
-      const r = coverage(buildTheme(variant, DEFAULT_DIRECTION).colors, variant);
+    it(`${f.label}: no VS Code literal color leaks through, no unknown keys`, () => {
+      const r = coverage(buildTheme(f.variant, f.direction).colors, f.variant);
       const leaks = [...r.status].filter(([, s]) => s === 'LEAK').map(([id]) => id);
       expect(leaks).toEqual([]);
       expect(r.unknown).toEqual([]);
@@ -28,10 +27,9 @@ describe('generated theme files', () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
       contributes: { themes: { label: string; uiTheme: string; path: string }[] };
     };
-    expect(pkg.contributes.themes).toEqual([
-      { label: 'Saggar Dark', uiTheme: 'vs-dark', path: './themes/saggar-dark.json' },
-      { label: 'Saggar Light', uiTheme: 'vs', path: './themes/saggar-light.json' },
-    ]);
+    expect(pkg.contributes.themes).toEqual(
+      THEME_FILES.map(({ label, uiTheme, path }) => ({ label, uiTheme, path })),
+    );
   });
 });
 
@@ -57,8 +55,8 @@ describe('design rules', () => {
     }
   });
 
-  it('clay is precious: at most 2 code roles plus invalid/deleted markers', () => {
-    for (const d of Object.values(DIRECTIONS)) {
+  it('clay is precious (where the direction says so): declarations and headings only', () => {
+    for (const d of Object.values(DIRECTIONS).filter((x) => x.preciousClay)) {
       const clay = ROLES.filter((r) => d.roles[r].color === 'syntax.clay');
       expect(
         clay.filter((r) => !['invalid', 'deleted'].includes(r)),

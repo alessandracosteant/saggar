@@ -385,6 +385,29 @@ modifier sets:
 The first run found six families of jumps (regexp, macro, decorator, readonly variables and
 properties); all were fixed in the roles, with zero documented exceptions.
 
+## 15. The Terracotta pair: how warm can a distinguishable palette be?
+
+Saggar Terracotta is a second pair, solved by the same engine and held to the same gates, on its
+own palette flavor (`src/palette/flavors.ts`): parchment and umber surfaces (neutral hue 72°,
+more chroma), and a syntax built around terracotta. The question was how much of the syntax can be
+warm. Light-variant margins (≥ 1 passes), five visions:
+
+| Syntax palette (keywords / declarations / strings / constants / comment) | Light       | Dark        |
+| ------------------------------------------------------------------------ | ----------- | ----------- |
+| rust / clay / amber / brown / warm grey (all warm)                       | 0.667–0.732 | 0.869       |
+| rust / clay / amber / muted blue / warm grey                             | 0.852–0.932 | 1.111       |
+| clay / brown / ochre / — / warm grey                                     | 0.837–0.925 | 1.075–1.165 |
+| clay / brown / ochre / — / **slate grey**                                | 0.971–0.977 | —           |
+| **clay / clay (bold) / ochre / ochre / slate grey**                      | **1.205**   | **1.435**   |
+
+Two lessons. Two warm reds (rust and clay) are too close for normal vision, so terracotta has to
+be the only red. And the comment is the lever: a warm grey sits next to ochre and brown, while a
+**slate grey** (hue 240°) separates from every warm color at the same lightness. The one cool note
+is what makes an almost all-warm palette distinguishable.
+
+Note on names: Terracotta reuses Saggar's syntax slots, so its `syntax.sage` slot holds the
+ochre (strings and numbers), and `syntax.plum` and `syntax.blue` are left out of its group.
+
 ---
 
 ## Sources

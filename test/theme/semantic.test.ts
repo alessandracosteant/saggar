@@ -12,9 +12,12 @@
 import { Theme } from '@shikijs/vscode-textmate';
 import { describe, expect, it } from 'vitest';
 import semantic from '../../data/vscode-semantic.json' with { type: 'json' };
-import { VARIANTS } from '../../src/palette/hues.ts';
-import { DEFAULT_DIRECTION } from '../../src/theme/directions.ts';
-import { buildTheme, type SemanticStyle, type VscodeTheme } from '../../src/theme/vscode.ts';
+import {
+  buildTheme,
+  type SemanticStyle,
+  type VscodeTheme,
+  THEME_FILES,
+} from '../../src/theme/vscode.ts';
 
 const TYPES = semantic.types as Record<string, string[][]>;
 const DEFAULTS = semantic.defaults as Record<string, string[][]>;
@@ -144,8 +147,8 @@ function textmateEquivalent(type: string, mods: string[]): string[] {
   return probe;
 }
 
-describe.each(VARIANTS)('semantic tokens agree with TextMate (%s)', (variant) => {
-  const t = buildTheme(variant, DEFAULT_DIRECTION);
+describe.each(THEME_FILES)('semantic tokens agree with TextMate ($label)', (f) => {
+  const t = buildTheme(f.variant, f.direction);
   const tm = textmate(t);
   const types = Object.keys(TYPES).filter(
     (k) => !semantic.deprecated.includes(k) && (TYPES[k]?.length ?? 0) > 0,

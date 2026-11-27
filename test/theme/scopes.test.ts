@@ -1,6 +1,6 @@
 import { createHighlighter, type ThemeRegistrationRaw } from 'shiki';
 import { describe, expect, it } from 'vitest';
-import { DIRECTIONS } from '../../src/theme/directions.ts';
+import { DIRECTION_IDS, DIRECTIONS } from '../../src/theme/directions.ts';
 import { buildTheme, paletteFor } from '../../src/theme/vscode.ts';
 
 /**
@@ -45,10 +45,11 @@ const hasWord = (content: string, word: string): boolean =>
     .split(/[\s();.,:=]+/)
     .includes(word);
 
-describe.each(['ink'] as const)('scope resolution, direction %s', (dirId) => {
+describe.each(DIRECTION_IDS)('scope resolution, direction %s', (dirId) => {
   it('declarations (and Markdown headings) are clay; calls and uses are not', async () => {
     const theme = buildTheme('light', dirId);
-    const clay = paletteFor('light', DIRECTIONS[dirId]).tokens['syntax.clay'].hex;
+    const d = DIRECTIONS[dirId];
+    const clay = paletteFor('light', d).tokens[d.roles.declaration.color].hex;
     const reg = { ...(theme as unknown as ThemeRegistrationRaw), name: 'saggar' };
     const hl = await createHighlighter({ themes: [reg], langs: CASES.map((c) => c[0]) });
     for (const [lang, code, declared, used] of CASES) {

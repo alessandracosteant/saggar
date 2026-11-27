@@ -1,6 +1,7 @@
 /**
  * README images, rendered from the generated themes with the same code as the previews:
  *   docs/images/preview.png — the same snippet in Saggar Light and Saggar Dark, side by side
+ *   docs/images/terracotta.png — the same snippet in Saggar Terracotta Light and Dark
  *   docs/images/cvd.png     — Saggar Light as seen with normal vision, deuteranopia,
  *                             protanopia and tritanopia (Brettel 1997), side by side
  *
@@ -68,6 +69,29 @@ writeFileSync(
   ),
 );
 
+writeFileSync(
+  join(OUT, 'terracotta.png'),
+  toPng(
+    row(
+      [
+        await renderSvg(
+          buildTheme('light', 'terracotta'),
+          code,
+          'typescript',
+          'Saggar Terracotta Light',
+        ),
+        await renderSvg(
+          buildTheme('dark', 'terracotta'),
+          code,
+          'typescript',
+          'Saggar Terracotta Dark',
+        ),
+      ],
+      '#ECEAE4',
+    ),
+  ),
+);
+
 const sims = [
   ['normal vision', light],
   ['deuteranopia', simulateTheme(light, 'deuteranopia')],
@@ -81,4 +105,4 @@ for (const [label, theme] of sims)
 const top = row(cvdPanels.slice(0, 2), '#ECEAE4');
 const bottom = row(cvdPanels.slice(2), '#ECEAE4');
 writeFileSync(join(OUT, 'cvd.png'), toPng(column([top, bottom], '#ECEAE4')));
-console.log(`wrote ${OUT}/preview.png and cvd.png`);
+console.log(`wrote ${OUT}/preview.png, terracotta.png and cvd.png`);

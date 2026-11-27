@@ -6,7 +6,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VARIANTS } from '../src/palette/hues.ts';
+import { THEME_FILES } from '../src/theme/vscode.ts';
 import { auditDistinguishability, auditPairs, auditTints } from '../src/theme/audit.ts';
 import { VSCODE_VERSION } from '../src/theme/coverage.ts';
 import type { VscodeTheme } from '../src/theme/vscode.ts';
@@ -35,10 +35,8 @@ const lines: string[] = [
 ];
 let failures = 0;
 
-for (const variant of VARIANTS) {
-  const theme = JSON.parse(
-    readFileSync(join(ROOT, 'themes', `saggar-${variant}.json`), 'utf8'),
-  ) as VscodeTheme;
+for (const { path, label } of THEME_FILES) {
+  const theme = JSON.parse(readFileSync(join(ROOT, path), 'utf8')) as VscodeTheme;
   const pairs = auditPairs(theme);
   const failed = pairs.filter((p) => !p.pass);
   failures += failed.length;
@@ -121,7 +119,7 @@ for (const variant of VARIANTS) {
   }
   lines.push('', '</details>', '');
   console.log(
-    `${variant}: ${pairs.length} pairs, ${failed.length} failing; syntax ΔE checked in ${Object.keys(VISION_LABEL).length} visions`,
+    `${label}: ${pairs.length} pairs, ${failed.length} failing; syntax ΔE checked in ${Object.keys(VISION_LABEL).length} visions`,
   );
 }
 

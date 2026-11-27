@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { VARIANTS } from '../../src/palette/hues.ts';
 import { auditDistinguishability, auditPairs, auditTints } from '../../src/theme/audit.ts';
-import { DEFAULT_DIRECTION } from '../../src/theme/directions.ts';
-import { buildTheme } from '../../src/theme/vscode.ts';
+import { buildTheme, THEME_FILES } from '../../src/theme/vscode.ts';
 
-describe.each(VARIANTS)('independent audit of the generated %s theme', (variant) => {
-  const theme = buildTheme(variant, DEFAULT_DIRECTION);
+describe.each(THEME_FILES)('independent audit of $label', (f) => {
+  const theme = buildTheme(f.variant, f.direction);
 
   it('every non-exempt text/background pair meets its threshold', () => {
     const failed = auditPairs(theme)

@@ -8,6 +8,330 @@ WCAG 2.x contrast and ΔE_OK. See [math.md](math.md) for the formulas.
 
 Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1 · syntax ΔE_OK ≥ 0.10 (normal) / 0.05 (simulated dichromacy). Workbench keys: VS Code 1.147.0.
 
+## Saggar Dark
+
+| Kind | Pairs | Lowest contrast | Failures |
+| --- | ---: | ---: | ---: |
+| primary text | 3 | 14.42:1 | 0 |
+| text | 88 | 4.99:1 | 0 |
+| non-text | 65 | 3.01:1 | 0 |
+| syntax | 66 | 4.74:1 | 0 |
+
+### Syntax distinguishability (ΔE_OK, minimum over pairs)
+
+| Vision | Minimum ΔE_OK | Threshold | Closest pair | Result |
+| --- | ---: | ---: | --- | --- |
+| normal vision | 0.115 | 0.10 | `#919087` – `#D1785B` | pass |
+| protanopia (Machado 2009) | 0.063 | 0.05 | `#919087` – `#D1785B` | pass |
+| deuteranopia (Machado 2009) | 0.059 | 0.05 | `#C58EBF` – `#8BB7E5` | pass |
+| tritanopia (Machado 2009) | 0.074 | 0.05 | `#AABA93` – `#8BB7E5` | pass |
+| tritanopia (Brettel 1997) | 0.059 | 0.05 | `#AABA93` – `#8BB7E5` | pass |
+
+<details><summary>Full ΔE_OK matrix — normal vision (threshold 0.10)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.121 | 0.281 | 0.123 | 0.146 | 0.115 |
+| `#C58EBF` keyword/storage/tag/… | 0.121 | · | 0.239 | 0.155 | 0.123 | 0.132 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.239 | · | 0.173 | 0.191 | 0.292 |
+| `#AABA93` string/regexp/code | 0.123 | 0.155 | 0.173 | · | 0.123 | 0.165 |
+| `#8BB7E5` escape/number/constant/… | 0.146 | 0.123 | 0.191 | 0.123 | · | 0.218 |
+| `#D1785B` declaration/heading/deleted/… | 0.115 | 0.132 | 0.292 | 0.165 | 0.218 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — protanopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.082 | 0.281 | 0.128 | 0.158 | 0.063 |
+| `#C58EBF` keyword/storage/tag/… | 0.082 | · | 0.250 | 0.136 | 0.094 | 0.145 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.250 | · | 0.164 | 0.167 | 0.324 |
+| `#AABA93` string/regexp/code | 0.128 | 0.136 | 0.164 | · | 0.121 | 0.160 |
+| `#8BB7E5` escape/number/constant/… | 0.158 | 0.094 | 0.167 | 0.121 | · | 0.218 |
+| `#D1785B` declaration/heading/deleted/… | 0.063 | 0.145 | 0.324 | 0.160 | 0.218 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — deuteranopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.082 | 0.281 | 0.120 | 0.140 | 0.072 |
+| `#C58EBF` keyword/storage/tag/… | 0.082 | · | 0.225 | 0.100 | 0.059 | 0.129 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.225 | · | 0.168 | 0.198 | 0.269 |
+| `#AABA93` string/regexp/code | 0.120 | 0.100 | 0.168 | · | 0.124 | 0.102 |
+| `#8BB7E5` escape/number/constant/… | 0.140 | 0.059 | 0.198 | 0.124 | · | 0.182 |
+| `#D1785B` declaration/heading/deleted/… | 0.072 | 0.129 | 0.269 | 0.102 | 0.182 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — tritanopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.091 | 0.281 | 0.115 | 0.138 | 0.148 |
+| `#C58EBF` keyword/storage/tag/… | 0.091 | · | 0.229 | 0.098 | 0.158 | 0.098 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.229 | · | 0.168 | 0.196 | 0.302 |
+| `#AABA93` string/regexp/code | 0.115 | 0.098 | 0.168 | · | 0.074 | 0.190 |
+| `#8BB7E5` escape/number/constant/… | 0.138 | 0.158 | 0.196 | 0.074 | · | 0.252 |
+| `#D1785B` declaration/heading/deleted/… | 0.148 | 0.098 | 0.302 | 0.190 | 0.252 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — tritanopia (Brettel 1997) (threshold 0.05)</summary>
+
+| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `#919087` comment/quote | · | 0.077 | 0.281 | 0.118 | 0.128 | 0.119 |
+| `#C58EBF` keyword/storage/tag/… | 0.077 | · | 0.225 | 0.080 | 0.121 | 0.084 |
+| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.225 | · | 0.164 | 0.185 | 0.291 |
+| `#AABA93` string/regexp/code | 0.118 | 0.080 | 0.164 | · | 0.059 | 0.163 |
+| `#8BB7E5` escape/number/constant/… | 0.128 | 0.121 | 0.185 | 0.059 | · | 0.203 |
+| `#D1785B` declaration/heading/deleted/… | 0.119 | 0.084 | 0.291 | 0.163 | 0.203 | · |
+
+</details>
+
+### Editor tints: visibility against the editor background (ΔE_OK, worst vision)
+
+| Key | Worst ΔE_OK | Worst vision |
+| --- | ---: | --- |
+| `editor.selectionBackground` | 0.061 | tritanopia (Brettel 1997) |
+| `editor.findMatchBackground` | 0.032 | tritanopia (Brettel 1997) |
+| `diffEditor.insertedTextBackground` | 0.039 | tritanopia (Brettel 1997) |
+| `diffEditor.removedTextBackground` | 0.038 | protanopia (Machado 2009) |
+| `editor.lineHighlightBackground` | 0.017 | tritanopia (Machado 2009) |
+
+<details><summary>Every text/background pair</summary>
+
+| Foreground | Background | fg | bg (as displayed) | Contrast | Min | Result |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| `disabledForeground` | `sideBar.background` | `#5F5E58` | `#151411` | 2.83 | 4.5 | exempt (WCAG 1.4.3: text of inactive (disabled) UI components) |
+| `input.border` | `input.background` | `#6C6A63` | `#21201E` | 3.01 | 3 | pass |
+| `dropdown.border` | `dropdown.background` | `#6C6A63` | `#21201E` | 3.01 | 3 | pass |
+| `editorGutter.commentRangeForeground` | `editorGutter.background` | `#6C6A63` | `#1A1917` | 3.25 | 3 | pass |
+| `debugIcon.breakpointDisabledForeground` | `sideBar.background` | `#6C6A63` | `#151411` | 3.40 | 3 | pass |
+| `checkbox.border` | `sideBar.background` | `#6C6A63` | `#151411` | 3.40 | 3 | pass |
+| `syntax:quote` | `editor.selectionBackground` | `#919087` | `#162738` | 4.74 | 4.5 | pass |
+| `syntax:invalid` | `editor.selectionBackground` | `#D1785B` | `#162738` | 4.74 | 4.5 | pass |
+| `syntax:quote` | `diffEditor.removedTextBackground` | `#919087` | `#282220` | 4.88 | 4.5 | pass |
+| `syntax:invalid` | `diffEditor.removedTextBackground` | `#D1785B` | `#282220` | 4.89 | 4.5 | pass |
+| `syntax:quote` | `editor.wordHighlightStrongBackground` | `#919087` | `#18232E` | 4.96 | 4.5 | pass |
+| `syntax:invalid` | `editor.wordHighlightStrongBackground` | `#D1785B` | `#18232E` | 4.97 | 4.5 | pass |
+| `editorSuggestWidget.highlightForeground` | `editorSuggestWidget.background` | `#6792BE` | `#21201E` | 4.99 | 4.5 | pass |
+| `notificationsInfoIcon.foreground` | `notifications.background` | `#6792BE` | `#21201E` | 4.99 | 3 | pass |
+| `notificationsErrorIcon.foreground` | `notifications.background` | `#DA6E6D` | `#21201E` | 4.99 | 3 | pass |
+| `notificationsWarningIcon.foreground` | `notifications.background` | `#B6863D` | `#21201E` | 5.01 | 3 | pass |
+| `syntax:quote` | `diffEditor.insertedTextBackground` | `#919087` | `#122134` | 5.06 | 4.5 | pass |
+| `syntax:invalid` | `diffEditor.insertedTextBackground` | `#D1785B` | `#122134` | 5.07 | 4.5 | pass |
+| `syntax:quote` | `editorWidget.background` | `#919087` | `#21201E` | 5.07 | 4.5 | pass |
+| `syntax:quote` | `peekViewEditor.background` | `#919087` | `#21201E` | 5.07 | 4.5 | pass |
+| `symbolIcon.constructorForeground` | `editorSuggestWidget.background` | `#D1785B` | `#21201E` | 5.08 | 3 | pass |
+| `symbolIcon.functionForeground` | `editorSuggestWidget.background` | `#D1785B` | `#21201E` | 5.08 | 3 | pass |
+| `symbolIcon.methodForeground` | `editorSuggestWidget.background` | `#D1785B` | `#21201E` | 5.08 | 3 | pass |
+| `syntax:invalid` | `editorWidget.background` | `#D1785B` | `#21201E` | 5.08 | 4.5 | pass |
+| `syntax:invalid` | `peekViewEditor.background` | `#D1785B` | `#21201E` | 5.08 | 4.5 | pass |
+| `gitDecoration.ignoredResourceForeground` | `sideBar.background` | `#888780` | `#151411` | 5.11 | 4.5 | pass |
+| `syntax:quote` | `editor.wordHighlightBackground` | `#919087` | `#191F24` | 5.18 | 4.5 | pass |
+| `syntax:invalid` | `editor.wordHighlightBackground` | `#D1785B` | `#191F24` | 5.19 | 4.5 | pass |
+| `syntax:quote` | `editor.lineHighlightBackground` | `#919087` | `#1F1E1C` | 5.19 | 4.5 | pass |
+| `syntax:invalid` | `editor.lineHighlightBackground` | `#D1785B` | `#1F1E1C` | 5.19 | 4.5 | pass |
+| `focusBorder` | `editorWidget.background` | `#D37B5E` | `#21201E` | 5.24 | 3 | pass |
+| `editorInfo.foreground` | `editor.background` | `#6792BE` | `#1A1917` | 5.38 | 4.5 | pass |
+| `editorInfo.foreground` | `editor.background` | `#6792BE` | `#1A1917` | 5.38 | 3 | pass |
+| `activityErrorBadge.foreground` | `activityErrorBadge.background` | `#1A1917` | `#DA6E6D` | 5.38 | 4.5 | pass |
+| `debugView.exceptionLabelForeground` | `debugView.exceptionLabelBackground` | `#1A1917` | `#DA6E6D` | 5.38 | 4.5 | pass |
+| `editorError.foreground` | `editor.background` | `#DA6E6D` | `#1A1917` | 5.38 | 4.5 | pass |
+| `editorError.foreground` | `editor.background` | `#DA6E6D` | `#1A1917` | 5.38 | 3 | pass |
+| `editorGutter.deletedBackground` | `editorGutter.background` | `#DA6E6D` | `#1A1917` | 5.38 | 3 | pass |
+| `activityWarningBadge.foreground` | `activityWarningBadge.background` | `#1A1917` | `#B6863D` | 5.41 | 4.5 | pass |
+| `editorWarning.foreground` | `editor.background` | `#B6863D` | `#1A1917` | 5.41 | 4.5 | pass |
+| `editorWarning.foreground` | `editor.background` | `#B6863D` | `#1A1917` | 5.41 | 3 | pass |
+| `editorGutter.modifiedBackground` | `editorGutter.background` | `#B6863D` | `#1A1917` | 5.41 | 3 | pass |
+| `editorHint.foreground` | `editor.background` | `#589A95` | `#1A1917` | 5.41 | 4.5 | pass |
+| `editorGutter.addedBackground` | `editorGutter.background` | `#589A95` | `#1A1917` | 5.41 | 3 | pass |
+| `syntax:quote` | `editor.findMatchBackground` | `#919087` | `#2B0F29` | 5.44 | 4.5 | pass |
+| `syntax:invalid` | `editor.findMatchBackground` | `#D1785B` | `#2B0F29` | 5.44 | 4.5 | pass |
+| `syntax:quote` | `editor.findMatchHighlightBackground` | `#919087` | `#261324` | 5.45 | 4.5 | pass |
+| `syntax:invalid` | `editor.findMatchHighlightBackground` | `#D1785B` | `#261324` | 5.45 | 4.5 | pass |
+| `syntax:quote` | `editor.background` | `#919087` | `#1A1917` | 5.47 | 4.5 | pass |
+| `syntax:invalid` | `editor.background` | `#D1785B` | `#1A1917` | 5.48 | 4.5 | pass |
+| `debugIcon.continueForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.pauseForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.stepBackForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.stepIntoForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.stepOutForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.stepOverForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
+| `gitDecoration.renamedResourceForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 4.5 | pass |
+| `agentsMobileDiff.deletedForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
+| `chat.linesRemovedForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
+| `debugIcon.breakpointForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.disconnectForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.stopForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 3 | pass |
+| `errorForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
+| `gitDecoration.deletedResourceForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
+| `gitDecoration.stageDeletedResourceForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
+| `scmGraph.historyItemHoverDeletionsForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 3 | pass |
+| `statusBarItem.errorForeground` | `statusBarItem.errorBackground` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
+| `debugIcon.breakpointStackframeForeground` | `sideBar.background` | `#7F9660` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.restartForeground` | `sideBar.background` | `#7F9660` | `#151411` | 5.64 | 3 | pass |
+| `debugIcon.startForeground` | `sideBar.background` | `#7F9660` | `#151411` | 5.64 | 3 | pass |
+| `editorLink.activeForeground` | `editor.background` | `#D37B5E` | `#1A1917` | 5.66 | 4.5 | pass |
+| `editorCursor.foreground` | `editor.background` | `#D37B5E` | `#1A1917` | 5.66 | 3 | pass |
+| `focusBorder` | `editor.background` | `#D37B5E` | `#1A1917` | 5.66 | 3 | pass |
+| `tab.activeBorderTop` | `tab.activeBackground` | `#D37B5E` | `#1A1917` | 5.66 | 3 | pass |
+| `editor.findMatchBorder` | `editor.background` | `#D37B5E` | `#1A1917` | 5.66 | 3 | pass |
+| `agentSessionNeedsInput.foreground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
+| `agentsMobileDiff.modifiedForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
+| `chat.editedFileForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
+| `chat.mcpCompatibilityWarningForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
+| `extensionIcon.starForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 3 | pass |
+| `gitDecoration.modifiedResourceForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
+| `gitDecoration.stageModifiedResourceForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
+| `mcpIcon.starForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 3 | pass |
+| `statusBarItem.warningForeground` | `statusBarItem.warningBackground` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
+| `extensionIcon.preReleaseForeground` | `sideBar.background` | `#AE80AA` | `#151411` | 5.67 | 3 | pass |
+| `extensionIcon.sponsorForeground` | `sideBar.background` | `#AE80AA` | `#151411` | 5.67 | 3 | pass |
+| `gitDecoration.conflictingResourceForeground` | `sideBar.background` | `#AE80AA` | `#151411` | 5.67 | 4.5 | pass |
+| `agentsMobileDiff.addedForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 4.5 | pass |
+| `chat.linesAddedForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 4.5 | pass |
+| `gitDecoration.addedResourceForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 4.5 | pass |
+| `gitDecoration.untrackedResourceForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 4.5 | pass |
+| `scmGraph.historyItemHoverAdditionsForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 3 | pass |
+| `syntax:changed` | `editor.selectionBackground` | `#C58EBF` | `#162738` | 5.79 | 4.5 | pass |
+| `chat.workingProgressInsidersIconForeground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
+| `chat.workingProgressStableIconForeground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
+| `debugIcon.breakpointCurrentStackframeForeground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
+| `terminalCursor.foreground` | `terminal.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
+| `terminalOverviewRuler.cursorForeground` | `terminal.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
+| `textLink.activeForeground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 4.5 | pass |
+| `textLink.foreground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 4.5 | pass |
+| `focusBorder` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
+| `activityBar.activeBorder` | `activityBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
+| `button.background` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
+| `syntax:changed` | `diffEditor.removedTextBackground` | `#C58EBF` | `#282220` | 5.97 | 4.5 | pass |
+| `activityBarBadge.foreground` | `activityBarBadge.background` | `#14130E` | `#D37B5E` | 5.99 | 4.5 | pass |
+| `button.foreground` | `button.background` | `#14130E` | `#D37B5E` | 5.99 | 4.5 | pass |
+| `extensionButton.prominentForeground` | `extensionButton.prominentBackground` | `#14130E` | `#D37B5E` | 5.99 | 4.5 | pass |
+| `statusBar.debuggingForeground` | `statusBar.debuggingBackground` | `#14130E` | `#D37B5E` | 5.99 | 4.5 | pass |
+| `syntax:changed` | `editor.wordHighlightStrongBackground` | `#C58EBF` | `#18232E` | 6.06 | 4.5 | pass |
+| `syntax:changed` | `diffEditor.insertedTextBackground` | `#C58EBF` | `#122134` | 6.18 | 4.5 | pass |
+| `symbolIcon.eventForeground` | `editorSuggestWidget.background` | `#C58EBF` | `#21201E` | 6.20 | 3 | pass |
+| `symbolIcon.keywordForeground` | `editorSuggestWidget.background` | `#C58EBF` | `#21201E` | 6.20 | 3 | pass |
+| `syntax:changed` | `editorWidget.background` | `#C58EBF` | `#21201E` | 6.20 | 4.5 | pass |
+| `syntax:changed` | `peekViewEditor.background` | `#C58EBF` | `#21201E` | 6.20 | 4.5 | pass |
+| `syntax:changed` | `editor.wordHighlightBackground` | `#C58EBF` | `#191F24` | 6.33 | 4.5 | pass |
+| `syntax:changed` | `editor.lineHighlightBackground` | `#C58EBF` | `#1F1E1C` | 6.34 | 4.5 | pass |
+| `syntax:changed` | `editor.findMatchBackground` | `#C58EBF` | `#2B0F29` | 6.65 | 4.5 | pass |
+| `syntax:changed` | `editor.findMatchHighlightBackground` | `#C58EBF` | `#261324` | 6.66 | 4.5 | pass |
+| `input.placeholderForeground` | `input.background` | `#A8A69E` | `#21201E` | 6.68 | 4.5 | pass |
+| `syntax:changed` | `editor.background` | `#C58EBF` | `#1A1917` | 6.69 | 4.5 | pass |
+| `breadcrumb.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
+| `editor.foldPlaceholderForeground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
+| `editor.inlineValuesForeground` | `editor.inlineValuesBackground` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
+| `editorCodeLens.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
+| `editorGhostText.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
+| `editorInlayHint.foreground` | `editorInlayHint.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
+| `editorLineNumber.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
+| `pickerGroup.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
+| `syntax:inserted` | `editor.selectionBackground` | `#8BB7E5` | `#162738` | 7.24 | 4.5 | pass |
+| `syntax:code` | `editor.selectionBackground` | `#AABA93` | `#162738` | 7.35 | 4.5 | pass |
+| `syntax:inserted` | `diffEditor.removedTextBackground` | `#8BB7E5` | `#282220` | 7.47 | 4.5 | pass |
+| `activityBar.inactiveForeground` | `activityBar.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `debugIcon.breakpointUnverifiedForeground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 3 | pass |
+| `descriptionForeground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `diffEditor.unchangedRegionForeground` | `diffEditor.unchangedRegionBackground` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `extensionIcon.privateForeground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 3 | pass |
+| `gitDecoration.submoduleResourceForeground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `icon.foreground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 3 | pass |
+| `peekViewResult.lineForeground` | `peekViewResult.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `statusBar.foreground` | `statusBar.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `statusBar.noFolderForeground` | `statusBar.noFolderBackground` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `tab.inactiveForeground` | `tab.inactiveBackground` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `terminal.initialHintForeground` | `terminal.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `titleBar.inactiveForeground` | `titleBar.inactiveBackground` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
+| `syntax:code` | `diffEditor.removedTextBackground` | `#AABA93` | `#282220` | 7.58 | 4.5 | pass |
+| `syntax:inserted` | `editor.wordHighlightStrongBackground` | `#8BB7E5` | `#18232E` | 7.59 | 4.5 | pass |
+| `syntax:code` | `editor.wordHighlightStrongBackground` | `#AABA93` | `#18232E` | 7.70 | 4.5 | pass |
+| `syntax:inserted` | `diffEditor.insertedTextBackground` | `#8BB7E5` | `#122134` | 7.74 | 4.5 | pass |
+| `symbolIcon.constantForeground` | `editorSuggestWidget.background` | `#8BB7E5` | `#21201E` | 7.75 | 3 | pass |
+| `symbolIcon.enumeratorMemberForeground` | `editorSuggestWidget.background` | `#8BB7E5` | `#21201E` | 7.75 | 3 | pass |
+| `symbolIcon.numberForeground` | `editorSuggestWidget.background` | `#8BB7E5` | `#21201E` | 7.75 | 3 | pass |
+| `syntax:inserted` | `editorWidget.background` | `#8BB7E5` | `#21201E` | 7.75 | 4.5 | pass |
+| `syntax:inserted` | `peekViewEditor.background` | `#8BB7E5` | `#21201E` | 7.75 | 4.5 | pass |
+| `syntax:code` | `diffEditor.insertedTextBackground` | `#AABA93` | `#122134` | 7.85 | 4.5 | pass |
+| `symbolIcon.stringForeground` | `editorSuggestWidget.background` | `#AABA93` | `#21201E` | 7.87 | 3 | pass |
+| `syntax:code` | `editorWidget.background` | `#AABA93` | `#21201E` | 7.87 | 4.5 | pass |
+| `syntax:code` | `peekViewEditor.background` | `#AABA93` | `#21201E` | 7.87 | 4.5 | pass |
+| `syntax:inserted` | `editor.wordHighlightBackground` | `#8BB7E5` | `#191F24` | 7.92 | 4.5 | pass |
+| `syntax:inserted` | `editor.lineHighlightBackground` | `#8BB7E5` | `#1F1E1C` | 7.93 | 4.5 | pass |
+| `syntax:code` | `editor.wordHighlightBackground` | `#AABA93` | `#191F24` | 8.04 | 4.5 | pass |
+| `syntax:code` | `editor.lineHighlightBackground` | `#AABA93` | `#1F1E1C` | 8.05 | 4.5 | pass |
+| `syntax:inserted` | `editor.findMatchBackground` | `#8BB7E5` | `#2B0F29` | 8.31 | 4.5 | pass |
+| `syntax:inserted` | `editor.findMatchHighlightBackground` | `#8BB7E5` | `#261324` | 8.33 | 4.5 | pass |
+| `syntax:inserted` | `editor.background` | `#8BB7E5` | `#1A1917` | 8.37 | 4.5 | pass |
+| `syntax:code` | `editor.findMatchBackground` | `#AABA93` | `#2B0F29` | 8.44 | 4.5 | pass |
+| `syntax:code` | `editor.findMatchHighlightBackground` | `#AABA93` | `#261324` | 8.45 | 4.5 | pass |
+| `syntax:code` | `editor.background` | `#AABA93` | `#1A1917` | 8.49 | 4.5 | pass |
+| `badge.foreground` | `badge.background` | `#EAE9E1` | `#2F2E2A` | 11.16 | 4.5 | pass |
+| `debugView.stateLabelForeground` | `debugView.stateLabelBackground` | `#EAE9E1` | `#2F2E2A` | 11.16 | 4.5 | pass |
+| `profileBadge.foreground` | `profileBadge.background` | `#EAE9E1` | `#2F2E2A` | 11.16 | 4.5 | pass |
+| `menu.selectionForeground` | `menu.selectionBackground` | `#EAE9E1` | `#2B2A28` | 11.77 | 4.5 | pass |
+| `syntax:strong` | `editor.selectionBackground` | `#EAE9E1` | `#162738` | 12.48 | 4.5 | pass |
+| `chat.slashCommandForeground` | `chat.slashCommandBackground` | `#EAE9E1` | `#252421` | 12.74 | 4.5 | pass |
+| `inputOption.activeForeground` | `inputOption.activeBackground` | `#EAE9E1` | `#252421` | 12.74 | 4.5 | pass |
+| `syntax:strong` | `diffEditor.removedTextBackground` | `#EAE9E1` | `#282220` | 12.87 | 4.5 | pass |
+| `syntax:strong` | `editor.wordHighlightStrongBackground` | `#EAE9E1` | `#18232E` | 13.07 | 4.5 | pass |
+| `syntax:strong` | `diffEditor.insertedTextBackground` | `#EAE9E1` | `#122134` | 13.34 | 4.5 | pass |
+| `button.secondaryForeground` | `button.secondaryBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `chat.avatarForeground` | `chat.avatarBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `commandCenter.foreground` | `commandCenter.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `dropdown.foreground` | `dropdown.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `editorWidget.foreground` | `editorWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `input.foreground` | `input.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `inputValidation.errorForeground` | `inputValidation.errorBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `inputValidation.infoForeground` | `inputValidation.infoBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `inputValidation.warningForeground` | `inputValidation.warningBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `menu.foreground` | `menu.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `notifications.foreground` | `notifications.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `quickInput.foreground` | `quickInput.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `symbolIcon.classForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
+| `symbolIcon.enumeratorForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
+| `symbolIcon.fieldForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
+| `symbolIcon.interfaceForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
+| `symbolIcon.propertyForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
+| `symbolIcon.structForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
+| `symbolIcon.variableForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
+| `syntax:strong` | `editorWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `syntax:strong` | `peekViewEditor.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
+| `list.activeSelectionForeground` | `list.activeSelectionBackground` | `#EAE9E1` | `#201F1C` | 13.53 | 4.5 | pass |
+| `peekViewResult.selectionForeground` | `peekViewResult.selectionBackground` | `#EAE9E1` | `#201F1C` | 13.53 | 4.5 | pass |
+| `syntax:strong` | `editor.wordHighlightBackground` | `#EAE9E1` | `#191F24` | 13.65 | 4.5 | pass |
+| `syntax:strong` | `editor.lineHighlightBackground` | `#EAE9E1` | `#1F1E1C` | 13.68 | 4.5 | pass |
+| `syntax:strong` | `editor.findMatchBackground` | `#EAE9E1` | `#2B0F29` | 14.33 | 4.5 | pass |
+| `syntax:strong` | `editor.findMatchHighlightBackground` | `#EAE9E1` | `#261324` | 14.36 | 4.5 | pass |
+| `breadcrumb.activeSelectionForeground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
+| `breadcrumb.focusForeground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
+| `editor.foreground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 7 | pass |
+| `editorActiveLineNumber.foreground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
+| `editorLineNumber.activeForeground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
+| `tab.activeForeground` | `tab.activeBackground` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
+| `syntax:strong` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
+| `activityBar.foreground` | `activityBar.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `charts.foreground` | `sideBar.background` | `#EAE9E1` | `#151411` | 15.12 | 3 | pass |
+| `foreground` | `sideBar.background` | `#EAE9E1` | `#151411` | 15.12 | 7 | pass |
+| `keybindingLabel.foreground` | `keybindingLabel.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `peekViewResult.fileForeground` | `peekViewResult.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `settings.headerForeground` | `sideBar.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `sideBar.foreground` | `sideBar.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `sideBarSectionHeader.foreground` | `sideBarSectionHeader.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `statusBarItem.remoteForeground` | `statusBarItem.remoteBackground` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `terminal.foreground` | `terminal.background` | `#EAE9E1` | `#151411` | 15.12 | 7 | pass |
+| `textPreformat.foreground` | `textPreformat.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `titleBar.activeForeground` | `titleBar.activeBackground` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+
+</details>
+
 ## Saggar Light
 
 | Kind | Pairs | Lowest contrast | Failures |
@@ -331,87 +655,77 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 
 </details>
 
-## Saggar Dark
+## Saggar Terracotta Dark
 
 | Kind | Pairs | Lowest contrast | Failures |
 | --- | ---: | ---: | ---: |
-| primary text | 3 | 14.42:1 | 0 |
-| text | 88 | 4.99:1 | 0 |
+| primary text | 3 | 14.09:1 | 0 |
+| text | 88 | 5.01:1 | 0 |
 | non-text | 65 | 3.01:1 | 0 |
-| syntax | 66 | 4.74:1 | 0 |
+| syntax | 44 | 4.74:1 | 0 |
 
 ### Syntax distinguishability (ΔE_OK, minimum over pairs)
 
 | Vision | Minimum ΔE_OK | Threshold | Closest pair | Result |
 | --- | ---: | ---: | --- | --- |
-| normal vision | 0.115 | 0.10 | `#919087` – `#D1785B` | pass |
-| protanopia (Machado 2009) | 0.063 | 0.05 | `#919087` – `#D1785B` | pass |
-| deuteranopia (Machado 2009) | 0.059 | 0.05 | `#C58EBF` – `#8BB7E5` | pass |
-| tritanopia (Machado 2009) | 0.074 | 0.05 | `#AABA93` – `#8BB7E5` | pass |
-| tritanopia (Brettel 1997) | 0.059 | 0.05 | `#AABA93` – `#8BB7E5` | pass |
+| normal vision | 0.144 | 0.10 | `#81909B` – `#D2795C` | pass |
+| protanopia (Machado 2009) | 0.090 | 0.05 | `#81909B` – `#D2795C` | pass |
+| deuteranopia (Machado 2009) | 0.109 | 0.05 | `#81909B` – `#D2795C` | pass |
+| tritanopia (Machado 2009) | 0.124 | 0.05 | `#D2795C` – `#E2AE4D` | pass |
+| tritanopia (Brettel 1997) | 0.120 | 0.05 | `#D2795C` – `#E2AE4D` | pass |
 
 <details><summary>Full ΔE_OK matrix — normal vision (threshold 0.10)</summary>
 
-| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `#919087` comment/quote | · | 0.121 | 0.281 | 0.123 | 0.146 | 0.115 |
-| `#C58EBF` keyword/storage/tag/… | 0.121 | · | 0.239 | 0.155 | 0.123 | 0.132 |
-| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.239 | · | 0.173 | 0.191 | 0.292 |
-| `#AABA93` string/regexp/code | 0.123 | 0.155 | 0.173 | · | 0.123 | 0.165 |
-| `#8BB7E5` escape/number/constant/… | 0.146 | 0.123 | 0.191 | 0.123 | · | 0.218 |
-| `#D1785B` declaration/heading/deleted/… | 0.115 | 0.132 | 0.292 | 0.165 | 0.218 | · |
+| | `#81909B` | `#D2795C` | `#EAE4DD` | `#E2AE4D` |
+| --- | ---: | ---: | ---: | ---: |
+| `#81909B` comment/quote | · | 0.144 | 0.279 | 0.203 |
+| `#D2795C` keyword/storage/escape/… | 0.144 | · | 0.277 | 0.144 |
+| `#EAE4DD` operator/punctuation/function/… | 0.279 | 0.277 | · | 0.183 |
+| `#E2AE4D` string/regexp/number/… | 0.203 | 0.144 | 0.183 | · |
 
 </details>
 
 <details><summary>Full ΔE_OK matrix — protanopia (Machado 2009) (threshold 0.05)</summary>
 
-| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `#919087` comment/quote | · | 0.082 | 0.281 | 0.128 | 0.158 | 0.063 |
-| `#C58EBF` keyword/storage/tag/… | 0.082 | · | 0.250 | 0.136 | 0.094 | 0.145 |
-| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.250 | · | 0.164 | 0.167 | 0.324 |
-| `#AABA93` string/regexp/code | 0.128 | 0.136 | 0.164 | · | 0.121 | 0.160 |
-| `#8BB7E5` escape/number/constant/… | 0.158 | 0.094 | 0.167 | 0.121 | · | 0.218 |
-| `#D1785B` declaration/heading/deleted/… | 0.063 | 0.145 | 0.324 | 0.160 | 0.218 | · |
+| | `#81909B` | `#D2795C` | `#EAE4DD` | `#E2AE4D` |
+| --- | ---: | ---: | ---: | ---: |
+| `#81909B` comment/quote | · | 0.090 | 0.267 | 0.177 |
+| `#D2795C` keyword/storage/escape/… | 0.090 | · | 0.308 | 0.151 |
+| `#EAE4DD` operator/punctuation/function/… | 0.267 | 0.308 | · | 0.206 |
+| `#E2AE4D` string/regexp/number/… | 0.177 | 0.151 | 0.206 | · |
 
 </details>
 
 <details><summary>Full ΔE_OK matrix — deuteranopia (Machado 2009) (threshold 0.05)</summary>
 
-| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `#919087` comment/quote | · | 0.082 | 0.281 | 0.120 | 0.140 | 0.072 |
-| `#C58EBF` keyword/storage/tag/… | 0.082 | · | 0.225 | 0.100 | 0.059 | 0.129 |
-| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.225 | · | 0.168 | 0.198 | 0.269 |
-| `#AABA93` string/regexp/code | 0.120 | 0.100 | 0.168 | · | 0.124 | 0.102 |
-| `#8BB7E5` escape/number/constant/… | 0.140 | 0.059 | 0.198 | 0.124 | · | 0.182 |
-| `#D1785B` declaration/heading/deleted/… | 0.072 | 0.129 | 0.269 | 0.102 | 0.182 | · |
+| | `#81909B` | `#D2795C` | `#EAE4DD` | `#E2AE4D` |
+| --- | ---: | ---: | ---: | ---: |
+| `#81909B` comment/quote | · | 0.109 | 0.280 | 0.210 |
+| `#D2795C` keyword/storage/escape/… | 0.109 | · | 0.255 | 0.123 |
+| `#EAE4DD` operator/punctuation/function/… | 0.280 | 0.255 | · | 0.177 |
+| `#E2AE4D` string/regexp/number/… | 0.210 | 0.123 | 0.177 | · |
 
 </details>
 
 <details><summary>Full ΔE_OK matrix — tritanopia (Machado 2009) (threshold 0.05)</summary>
 
-| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `#919087` comment/quote | · | 0.091 | 0.281 | 0.115 | 0.138 | 0.148 |
-| `#C58EBF` keyword/storage/tag/… | 0.091 | · | 0.229 | 0.098 | 0.158 | 0.098 |
-| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.229 | · | 0.168 | 0.196 | 0.302 |
-| `#AABA93` string/regexp/code | 0.115 | 0.098 | 0.168 | · | 0.074 | 0.190 |
-| `#8BB7E5` escape/number/constant/… | 0.138 | 0.158 | 0.196 | 0.074 | · | 0.252 |
-| `#D1785B` declaration/heading/deleted/… | 0.148 | 0.098 | 0.302 | 0.190 | 0.252 | · |
+| | `#81909B` | `#D2795C` | `#EAE4DD` | `#E2AE4D` |
+| --- | ---: | ---: | ---: | ---: |
+| `#81909B` comment/quote | · | 0.183 | 0.282 | 0.194 |
+| `#D2795C` keyword/storage/escape/… | 0.183 | · | 0.287 | 0.124 |
+| `#EAE4DD` operator/punctuation/function/… | 0.282 | 0.287 | · | 0.165 |
+| `#E2AE4D` string/regexp/number/… | 0.194 | 0.124 | 0.165 | · |
 
 </details>
 
 <details><summary>Full ΔE_OK matrix — tritanopia (Brettel 1997) (threshold 0.05)</summary>
 
-| | `#919087` | `#C58EBF` | `#EAE9E1` | `#AABA93` | `#8BB7E5` | `#D1785B` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `#919087` comment/quote | · | 0.077 | 0.281 | 0.118 | 0.128 | 0.119 |
-| `#C58EBF` keyword/storage/tag/… | 0.077 | · | 0.225 | 0.080 | 0.121 | 0.084 |
-| `#EAE9E1` operator/punctuation/function/… | 0.281 | 0.225 | · | 0.164 | 0.185 | 0.291 |
-| `#AABA93` string/regexp/code | 0.118 | 0.080 | 0.164 | · | 0.059 | 0.163 |
-| `#8BB7E5` escape/number/constant/… | 0.128 | 0.121 | 0.185 | 0.059 | · | 0.203 |
-| `#D1785B` declaration/heading/deleted/… | 0.119 | 0.084 | 0.291 | 0.163 | 0.203 | · |
+| | `#81909B` | `#D2795C` | `#EAE4DD` | `#E2AE4D` |
+| --- | ---: | ---: | ---: | ---: |
+| `#81909B` comment/quote | · | 0.143 | 0.279 | 0.173 |
+| `#D2795C` keyword/storage/escape/… | 0.143 | · | 0.276 | 0.120 |
+| `#EAE4DD` operator/punctuation/function/… | 0.279 | 0.276 | · | 0.157 |
+| `#E2AE4D` string/regexp/number/… | 0.173 | 0.120 | 0.157 | · |
 
 </details>
 
@@ -420,238 +734,507 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | Key | Worst ΔE_OK | Worst vision |
 | --- | ---: | --- |
 | `editor.selectionBackground` | 0.061 | tritanopia (Brettel 1997) |
-| `editor.findMatchBackground` | 0.032 | tritanopia (Brettel 1997) |
-| `diffEditor.insertedTextBackground` | 0.039 | tritanopia (Brettel 1997) |
-| `diffEditor.removedTextBackground` | 0.038 | protanopia (Machado 2009) |
+| `editor.findMatchBackground` | 0.030 | tritanopia (Brettel 1997) |
+| `diffEditor.insertedTextBackground` | 0.041 | tritanopia (Brettel 1997) |
+| `diffEditor.removedTextBackground` | 0.042 | protanopia (Machado 2009) |
 | `editor.lineHighlightBackground` | 0.017 | tritanopia (Machado 2009) |
 
 <details><summary>Every text/background pair</summary>
 
 | Foreground | Background | fg | bg (as displayed) | Contrast | Min | Result |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| `disabledForeground` | `sideBar.background` | `#5F5E58` | `#151411` | 2.83 | 4.5 | exempt (WCAG 1.4.3: text of inactive (disabled) UI components) |
-| `input.border` | `input.background` | `#6C6A63` | `#21201E` | 3.01 | 3 | pass |
-| `dropdown.border` | `dropdown.background` | `#6C6A63` | `#21201E` | 3.01 | 3 | pass |
-| `editorGutter.commentRangeForeground` | `editorGutter.background` | `#6C6A63` | `#1A1917` | 3.25 | 3 | pass |
-| `debugIcon.breakpointDisabledForeground` | `sideBar.background` | `#6C6A63` | `#151411` | 3.40 | 3 | pass |
-| `checkbox.border` | `sideBar.background` | `#6C6A63` | `#151411` | 3.40 | 3 | pass |
-| `syntax:quote` | `editor.selectionBackground` | `#919087` | `#162738` | 4.74 | 4.5 | pass |
-| `syntax:invalid` | `editor.selectionBackground` | `#D1785B` | `#162738` | 4.74 | 4.5 | pass |
-| `syntax:quote` | `diffEditor.removedTextBackground` | `#919087` | `#282220` | 4.88 | 4.5 | pass |
-| `syntax:invalid` | `diffEditor.removedTextBackground` | `#D1785B` | `#282220` | 4.89 | 4.5 | pass |
-| `syntax:quote` | `editor.wordHighlightStrongBackground` | `#919087` | `#18232E` | 4.96 | 4.5 | pass |
-| `syntax:invalid` | `editor.wordHighlightStrongBackground` | `#D1785B` | `#18232E` | 4.97 | 4.5 | pass |
-| `editorSuggestWidget.highlightForeground` | `editorSuggestWidget.background` | `#6792BE` | `#21201E` | 4.99 | 4.5 | pass |
-| `notificationsInfoIcon.foreground` | `notifications.background` | `#6792BE` | `#21201E` | 4.99 | 3 | pass |
-| `notificationsErrorIcon.foreground` | `notifications.background` | `#DA6E6D` | `#21201E` | 4.99 | 3 | pass |
-| `notificationsWarningIcon.foreground` | `notifications.background` | `#B6863D` | `#21201E` | 5.01 | 3 | pass |
-| `syntax:quote` | `diffEditor.insertedTextBackground` | `#919087` | `#122134` | 5.06 | 4.5 | pass |
-| `syntax:invalid` | `diffEditor.insertedTextBackground` | `#D1785B` | `#122134` | 5.07 | 4.5 | pass |
-| `syntax:quote` | `editorWidget.background` | `#919087` | `#21201E` | 5.07 | 4.5 | pass |
-| `syntax:quote` | `peekViewEditor.background` | `#919087` | `#21201E` | 5.07 | 4.5 | pass |
-| `symbolIcon.constructorForeground` | `editorSuggestWidget.background` | `#D1785B` | `#21201E` | 5.08 | 3 | pass |
-| `symbolIcon.functionForeground` | `editorSuggestWidget.background` | `#D1785B` | `#21201E` | 5.08 | 3 | pass |
-| `symbolIcon.methodForeground` | `editorSuggestWidget.background` | `#D1785B` | `#21201E` | 5.08 | 3 | pass |
-| `syntax:invalid` | `editorWidget.background` | `#D1785B` | `#21201E` | 5.08 | 4.5 | pass |
-| `syntax:invalid` | `peekViewEditor.background` | `#D1785B` | `#21201E` | 5.08 | 4.5 | pass |
-| `gitDecoration.ignoredResourceForeground` | `sideBar.background` | `#888780` | `#151411` | 5.11 | 4.5 | pass |
-| `syntax:quote` | `editor.wordHighlightBackground` | `#919087` | `#191F24` | 5.18 | 4.5 | pass |
-| `syntax:invalid` | `editor.wordHighlightBackground` | `#D1785B` | `#191F24` | 5.19 | 4.5 | pass |
-| `syntax:quote` | `editor.lineHighlightBackground` | `#919087` | `#1F1E1C` | 5.19 | 4.5 | pass |
-| `syntax:invalid` | `editor.lineHighlightBackground` | `#D1785B` | `#1F1E1C` | 5.19 | 4.5 | pass |
-| `focusBorder` | `editorWidget.background` | `#D37B5E` | `#21201E` | 5.24 | 3 | pass |
-| `editorInfo.foreground` | `editor.background` | `#6792BE` | `#1A1917` | 5.38 | 4.5 | pass |
-| `editorInfo.foreground` | `editor.background` | `#6792BE` | `#1A1917` | 5.38 | 3 | pass |
-| `activityErrorBadge.foreground` | `activityErrorBadge.background` | `#1A1917` | `#DA6E6D` | 5.38 | 4.5 | pass |
-| `debugView.exceptionLabelForeground` | `debugView.exceptionLabelBackground` | `#1A1917` | `#DA6E6D` | 5.38 | 4.5 | pass |
-| `editorError.foreground` | `editor.background` | `#DA6E6D` | `#1A1917` | 5.38 | 4.5 | pass |
-| `editorError.foreground` | `editor.background` | `#DA6E6D` | `#1A1917` | 5.38 | 3 | pass |
-| `editorGutter.deletedBackground` | `editorGutter.background` | `#DA6E6D` | `#1A1917` | 5.38 | 3 | pass |
-| `activityWarningBadge.foreground` | `activityWarningBadge.background` | `#1A1917` | `#B6863D` | 5.41 | 4.5 | pass |
-| `editorWarning.foreground` | `editor.background` | `#B6863D` | `#1A1917` | 5.41 | 4.5 | pass |
-| `editorWarning.foreground` | `editor.background` | `#B6863D` | `#1A1917` | 5.41 | 3 | pass |
-| `editorGutter.modifiedBackground` | `editorGutter.background` | `#B6863D` | `#1A1917` | 5.41 | 3 | pass |
-| `editorHint.foreground` | `editor.background` | `#589A95` | `#1A1917` | 5.41 | 4.5 | pass |
-| `editorGutter.addedBackground` | `editorGutter.background` | `#589A95` | `#1A1917` | 5.41 | 3 | pass |
-| `syntax:quote` | `editor.findMatchBackground` | `#919087` | `#2B0F29` | 5.44 | 4.5 | pass |
-| `syntax:invalid` | `editor.findMatchBackground` | `#D1785B` | `#2B0F29` | 5.44 | 4.5 | pass |
-| `syntax:quote` | `editor.findMatchHighlightBackground` | `#919087` | `#261324` | 5.45 | 4.5 | pass |
-| `syntax:invalid` | `editor.findMatchHighlightBackground` | `#D1785B` | `#261324` | 5.45 | 4.5 | pass |
-| `syntax:quote` | `editor.background` | `#919087` | `#1A1917` | 5.47 | 4.5 | pass |
-| `syntax:invalid` | `editor.background` | `#D1785B` | `#1A1917` | 5.48 | 4.5 | pass |
-| `debugIcon.continueForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.pauseForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.stepBackForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.stepIntoForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.stepOutForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.stepOverForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
-| `gitDecoration.renamedResourceForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 4.5 | pass |
-| `agentsMobileDiff.deletedForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
-| `chat.linesRemovedForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
-| `debugIcon.breakpointForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.disconnectForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.stopForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 3 | pass |
-| `errorForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
-| `gitDecoration.deletedResourceForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
-| `gitDecoration.stageDeletedResourceForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
-| `scmGraph.historyItemHoverDeletionsForeground` | `sideBar.background` | `#DA6E6D` | `#151411` | 5.64 | 3 | pass |
-| `statusBarItem.errorForeground` | `statusBarItem.errorBackground` | `#DA6E6D` | `#151411` | 5.64 | 4.5 | pass |
-| `debugIcon.breakpointStackframeForeground` | `sideBar.background` | `#7F9660` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.restartForeground` | `sideBar.background` | `#7F9660` | `#151411` | 5.64 | 3 | pass |
-| `debugIcon.startForeground` | `sideBar.background` | `#7F9660` | `#151411` | 5.64 | 3 | pass |
-| `editorLink.activeForeground` | `editor.background` | `#D37B5E` | `#1A1917` | 5.66 | 4.5 | pass |
-| `editorCursor.foreground` | `editor.background` | `#D37B5E` | `#1A1917` | 5.66 | 3 | pass |
-| `focusBorder` | `editor.background` | `#D37B5E` | `#1A1917` | 5.66 | 3 | pass |
-| `tab.activeBorderTop` | `tab.activeBackground` | `#D37B5E` | `#1A1917` | 5.66 | 3 | pass |
-| `editor.findMatchBorder` | `editor.background` | `#D37B5E` | `#1A1917` | 5.66 | 3 | pass |
-| `agentSessionNeedsInput.foreground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
-| `agentsMobileDiff.modifiedForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
-| `chat.editedFileForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
-| `chat.mcpCompatibilityWarningForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
-| `extensionIcon.starForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 3 | pass |
-| `gitDecoration.modifiedResourceForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
-| `gitDecoration.stageModifiedResourceForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
-| `mcpIcon.starForeground` | `sideBar.background` | `#B6863D` | `#151411` | 5.67 | 3 | pass |
-| `statusBarItem.warningForeground` | `statusBarItem.warningBackground` | `#B6863D` | `#151411` | 5.67 | 4.5 | pass |
-| `extensionIcon.preReleaseForeground` | `sideBar.background` | `#AE80AA` | `#151411` | 5.67 | 3 | pass |
-| `extensionIcon.sponsorForeground` | `sideBar.background` | `#AE80AA` | `#151411` | 5.67 | 3 | pass |
-| `gitDecoration.conflictingResourceForeground` | `sideBar.background` | `#AE80AA` | `#151411` | 5.67 | 4.5 | pass |
-| `agentsMobileDiff.addedForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 4.5 | pass |
-| `chat.linesAddedForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 4.5 | pass |
-| `gitDecoration.addedResourceForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 4.5 | pass |
-| `gitDecoration.untrackedResourceForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 4.5 | pass |
-| `scmGraph.historyItemHoverAdditionsForeground` | `sideBar.background` | `#589A95` | `#151411` | 5.68 | 3 | pass |
-| `syntax:changed` | `editor.selectionBackground` | `#C58EBF` | `#162738` | 5.79 | 4.5 | pass |
-| `chat.workingProgressInsidersIconForeground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
-| `chat.workingProgressStableIconForeground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
-| `debugIcon.breakpointCurrentStackframeForeground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
-| `terminalCursor.foreground` | `terminal.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
-| `terminalOverviewRuler.cursorForeground` | `terminal.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
-| `textLink.activeForeground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 4.5 | pass |
-| `textLink.foreground` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 4.5 | pass |
-| `focusBorder` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
-| `activityBar.activeBorder` | `activityBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
-| `button.background` | `sideBar.background` | `#D37B5E` | `#151411` | 5.93 | 3 | pass |
-| `syntax:changed` | `diffEditor.removedTextBackground` | `#C58EBF` | `#282220` | 5.97 | 4.5 | pass |
-| `activityBarBadge.foreground` | `activityBarBadge.background` | `#14130E` | `#D37B5E` | 5.99 | 4.5 | pass |
-| `button.foreground` | `button.background` | `#14130E` | `#D37B5E` | 5.99 | 4.5 | pass |
-| `extensionButton.prominentForeground` | `extensionButton.prominentBackground` | `#14130E` | `#D37B5E` | 5.99 | 4.5 | pass |
-| `statusBar.debuggingForeground` | `statusBar.debuggingBackground` | `#14130E` | `#D37B5E` | 5.99 | 4.5 | pass |
-| `syntax:changed` | `editor.wordHighlightStrongBackground` | `#C58EBF` | `#18232E` | 6.06 | 4.5 | pass |
-| `syntax:changed` | `diffEditor.insertedTextBackground` | `#C58EBF` | `#122134` | 6.18 | 4.5 | pass |
-| `symbolIcon.eventForeground` | `editorSuggestWidget.background` | `#C58EBF` | `#21201E` | 6.20 | 3 | pass |
-| `symbolIcon.keywordForeground` | `editorSuggestWidget.background` | `#C58EBF` | `#21201E` | 6.20 | 3 | pass |
-| `syntax:changed` | `editorWidget.background` | `#C58EBF` | `#21201E` | 6.20 | 4.5 | pass |
-| `syntax:changed` | `peekViewEditor.background` | `#C58EBF` | `#21201E` | 6.20 | 4.5 | pass |
-| `syntax:changed` | `editor.wordHighlightBackground` | `#C58EBF` | `#191F24` | 6.33 | 4.5 | pass |
-| `syntax:changed` | `editor.lineHighlightBackground` | `#C58EBF` | `#1F1E1C` | 6.34 | 4.5 | pass |
-| `syntax:changed` | `editor.findMatchBackground` | `#C58EBF` | `#2B0F29` | 6.65 | 4.5 | pass |
-| `syntax:changed` | `editor.findMatchHighlightBackground` | `#C58EBF` | `#261324` | 6.66 | 4.5 | pass |
-| `input.placeholderForeground` | `input.background` | `#A8A69E` | `#21201E` | 6.68 | 4.5 | pass |
-| `syntax:changed` | `editor.background` | `#C58EBF` | `#1A1917` | 6.69 | 4.5 | pass |
-| `breadcrumb.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
-| `editor.foldPlaceholderForeground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
-| `editor.inlineValuesForeground` | `editor.inlineValuesBackground` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
-| `editorCodeLens.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
-| `editorGhostText.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
-| `editorInlayHint.foreground` | `editorInlayHint.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
-| `editorLineNumber.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
-| `pickerGroup.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
-| `syntax:inserted` | `editor.selectionBackground` | `#8BB7E5` | `#162738` | 7.24 | 4.5 | pass |
-| `syntax:code` | `editor.selectionBackground` | `#AABA93` | `#162738` | 7.35 | 4.5 | pass |
-| `syntax:inserted` | `diffEditor.removedTextBackground` | `#8BB7E5` | `#282220` | 7.47 | 4.5 | pass |
-| `activityBar.inactiveForeground` | `activityBar.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `debugIcon.breakpointUnverifiedForeground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 3 | pass |
-| `descriptionForeground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `diffEditor.unchangedRegionForeground` | `diffEditor.unchangedRegionBackground` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `extensionIcon.privateForeground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 3 | pass |
-| `gitDecoration.submoduleResourceForeground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `icon.foreground` | `sideBar.background` | `#A8A69E` | `#151411` | 7.56 | 3 | pass |
-| `peekViewResult.lineForeground` | `peekViewResult.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `statusBar.foreground` | `statusBar.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `statusBar.noFolderForeground` | `statusBar.noFolderBackground` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `tab.inactiveForeground` | `tab.inactiveBackground` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `terminal.initialHintForeground` | `terminal.background` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `titleBar.inactiveForeground` | `titleBar.inactiveBackground` | `#A8A69E` | `#151411` | 7.56 | 4.5 | pass |
-| `syntax:code` | `diffEditor.removedTextBackground` | `#AABA93` | `#282220` | 7.58 | 4.5 | pass |
-| `syntax:inserted` | `editor.wordHighlightStrongBackground` | `#8BB7E5` | `#18232E` | 7.59 | 4.5 | pass |
-| `syntax:code` | `editor.wordHighlightStrongBackground` | `#AABA93` | `#18232E` | 7.70 | 4.5 | pass |
-| `syntax:inserted` | `diffEditor.insertedTextBackground` | `#8BB7E5` | `#122134` | 7.74 | 4.5 | pass |
-| `symbolIcon.constantForeground` | `editorSuggestWidget.background` | `#8BB7E5` | `#21201E` | 7.75 | 3 | pass |
-| `symbolIcon.enumeratorMemberForeground` | `editorSuggestWidget.background` | `#8BB7E5` | `#21201E` | 7.75 | 3 | pass |
-| `symbolIcon.numberForeground` | `editorSuggestWidget.background` | `#8BB7E5` | `#21201E` | 7.75 | 3 | pass |
-| `syntax:inserted` | `editorWidget.background` | `#8BB7E5` | `#21201E` | 7.75 | 4.5 | pass |
-| `syntax:inserted` | `peekViewEditor.background` | `#8BB7E5` | `#21201E` | 7.75 | 4.5 | pass |
-| `syntax:code` | `diffEditor.insertedTextBackground` | `#AABA93` | `#122134` | 7.85 | 4.5 | pass |
-| `symbolIcon.stringForeground` | `editorSuggestWidget.background` | `#AABA93` | `#21201E` | 7.87 | 3 | pass |
-| `syntax:code` | `editorWidget.background` | `#AABA93` | `#21201E` | 7.87 | 4.5 | pass |
-| `syntax:code` | `peekViewEditor.background` | `#AABA93` | `#21201E` | 7.87 | 4.5 | pass |
-| `syntax:inserted` | `editor.wordHighlightBackground` | `#8BB7E5` | `#191F24` | 7.92 | 4.5 | pass |
-| `syntax:inserted` | `editor.lineHighlightBackground` | `#8BB7E5` | `#1F1E1C` | 7.93 | 4.5 | pass |
-| `syntax:code` | `editor.wordHighlightBackground` | `#AABA93` | `#191F24` | 8.04 | 4.5 | pass |
-| `syntax:code` | `editor.lineHighlightBackground` | `#AABA93` | `#1F1E1C` | 8.05 | 4.5 | pass |
-| `syntax:inserted` | `editor.findMatchBackground` | `#8BB7E5` | `#2B0F29` | 8.31 | 4.5 | pass |
-| `syntax:inserted` | `editor.findMatchHighlightBackground` | `#8BB7E5` | `#261324` | 8.33 | 4.5 | pass |
-| `syntax:inserted` | `editor.background` | `#8BB7E5` | `#1A1917` | 8.37 | 4.5 | pass |
-| `syntax:code` | `editor.findMatchBackground` | `#AABA93` | `#2B0F29` | 8.44 | 4.5 | pass |
-| `syntax:code` | `editor.findMatchHighlightBackground` | `#AABA93` | `#261324` | 8.45 | 4.5 | pass |
-| `syntax:code` | `editor.background` | `#AABA93` | `#1A1917` | 8.49 | 4.5 | pass |
-| `badge.foreground` | `badge.background` | `#EAE9E1` | `#2F2E2A` | 11.16 | 4.5 | pass |
-| `debugView.stateLabelForeground` | `debugView.stateLabelBackground` | `#EAE9E1` | `#2F2E2A` | 11.16 | 4.5 | pass |
-| `profileBadge.foreground` | `profileBadge.background` | `#EAE9E1` | `#2F2E2A` | 11.16 | 4.5 | pass |
-| `menu.selectionForeground` | `menu.selectionBackground` | `#EAE9E1` | `#2B2A28` | 11.77 | 4.5 | pass |
-| `syntax:strong` | `editor.selectionBackground` | `#EAE9E1` | `#162738` | 12.48 | 4.5 | pass |
-| `chat.slashCommandForeground` | `chat.slashCommandBackground` | `#EAE9E1` | `#252421` | 12.74 | 4.5 | pass |
-| `inputOption.activeForeground` | `inputOption.activeBackground` | `#EAE9E1` | `#252421` | 12.74 | 4.5 | pass |
-| `syntax:strong` | `diffEditor.removedTextBackground` | `#EAE9E1` | `#282220` | 12.87 | 4.5 | pass |
-| `syntax:strong` | `editor.wordHighlightStrongBackground` | `#EAE9E1` | `#18232E` | 13.07 | 4.5 | pass |
-| `syntax:strong` | `diffEditor.insertedTextBackground` | `#EAE9E1` | `#122134` | 13.34 | 4.5 | pass |
-| `button.secondaryForeground` | `button.secondaryBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `chat.avatarForeground` | `chat.avatarBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `commandCenter.foreground` | `commandCenter.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `dropdown.foreground` | `dropdown.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `editorWidget.foreground` | `editorWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `input.foreground` | `input.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `inputValidation.errorForeground` | `inputValidation.errorBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `inputValidation.infoForeground` | `inputValidation.infoBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `inputValidation.warningForeground` | `inputValidation.warningBackground` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `menu.foreground` | `menu.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `notifications.foreground` | `notifications.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `quickInput.foreground` | `quickInput.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `symbolIcon.classForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
-| `symbolIcon.enumeratorForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
-| `symbolIcon.fieldForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
-| `symbolIcon.interfaceForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
-| `symbolIcon.propertyForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
-| `symbolIcon.structForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
-| `symbolIcon.variableForeground` | `editorSuggestWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 3 | pass |
-| `syntax:strong` | `editorWidget.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `syntax:strong` | `peekViewEditor.background` | `#EAE9E1` | `#21201E` | 13.37 | 4.5 | pass |
-| `list.activeSelectionForeground` | `list.activeSelectionBackground` | `#EAE9E1` | `#201F1C` | 13.53 | 4.5 | pass |
-| `peekViewResult.selectionForeground` | `peekViewResult.selectionBackground` | `#EAE9E1` | `#201F1C` | 13.53 | 4.5 | pass |
-| `syntax:strong` | `editor.wordHighlightBackground` | `#EAE9E1` | `#191F24` | 13.65 | 4.5 | pass |
-| `syntax:strong` | `editor.lineHighlightBackground` | `#EAE9E1` | `#1F1E1C` | 13.68 | 4.5 | pass |
-| `syntax:strong` | `editor.findMatchBackground` | `#EAE9E1` | `#2B0F29` | 14.33 | 4.5 | pass |
-| `syntax:strong` | `editor.findMatchHighlightBackground` | `#EAE9E1` | `#261324` | 14.36 | 4.5 | pass |
-| `breadcrumb.activeSelectionForeground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
-| `breadcrumb.focusForeground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
-| `editor.foreground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 7 | pass |
-| `editorActiveLineNumber.foreground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
-| `editorLineNumber.activeForeground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
-| `tab.activeForeground` | `tab.activeBackground` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
-| `syntax:strong` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
-| `activityBar.foreground` | `activityBar.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
-| `charts.foreground` | `sideBar.background` | `#EAE9E1` | `#151411` | 15.12 | 3 | pass |
-| `foreground` | `sideBar.background` | `#EAE9E1` | `#151411` | 15.12 | 7 | pass |
-| `keybindingLabel.foreground` | `keybindingLabel.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
-| `peekViewResult.fileForeground` | `peekViewResult.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
-| `settings.headerForeground` | `sideBar.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
-| `sideBar.foreground` | `sideBar.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
-| `sideBarSectionHeader.foreground` | `sideBarSectionHeader.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
-| `statusBarItem.remoteForeground` | `statusBarItem.remoteBackground` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
-| `terminal.foreground` | `terminal.background` | `#EAE9E1` | `#151411` | 15.12 | 7 | pass |
-| `textPreformat.foreground` | `textPreformat.background` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
-| `titleBar.activeForeground` | `titleBar.activeBackground` | `#EAE9E1` | `#151411` | 15.12 | 4.5 | pass |
+| `disabledForeground` | `sideBar.background` | `#615D58` | `#17120C` | 2.85 | 4.5 | exempt (WCAG 1.4.3: text of inactive (disabled) UI components) |
+| `input.border` | `input.background` | `#6D6963` | `#221F1A` | 3.01 | 3 | pass |
+| `dropdown.border` | `dropdown.background` | `#6D6963` | `#221F1A` | 3.01 | 3 | pass |
+| `editorGutter.commentRangeForeground` | `editorGutter.background` | `#6D6963` | `#1C1712` | 3.26 | 3 | pass |
+| `debugIcon.breakpointDisabledForeground` | `sideBar.background` | `#6D6963` | `#17120C` | 3.41 | 3 | pass |
+| `checkbox.border` | `sideBar.background` | `#6D6963` | `#17120C` | 3.41 | 3 | pass |
+| `syntax:quote` | `editor.selectionBackground` | `#81909B` | `#122632` | 4.74 | 4.5 | pass |
+| `syntax:quote` | `diffEditor.removedTextBackground` | `#81909B` | `#29201C` | 4.85 | 4.5 | pass |
+| `syntax:invalid` | `editor.selectionBackground` | `#D2795C` | `#122632` | 4.91 | 4.5 | pass |
+| `syntax:quote` | `editor.wordHighlightStrongBackground` | `#81909B` | `#152129` | 4.99 | 4.5 | pass |
+| `syntax:quote` | `editorWidget.background` | `#81909B` | `#221F1A` | 5.00 | 4.5 | pass |
+| `syntax:quote` | `peekViewEditor.background` | `#81909B` | `#221F1A` | 5.00 | 4.5 | pass |
+| `notificationsErrorIcon.foreground` | `notifications.background` | `#D96E6D` | `#221F1A` | 5.01 | 3 | pass |
+| `notificationsWarningIcon.foreground` | `notifications.background` | `#B6853B` | `#221F1A` | 5.01 | 3 | pass |
+| `editorSuggestWidget.highlightForeground` | `editorSuggestWidget.background` | `#6692BD` | `#221F1A` | 5.01 | 4.5 | pass |
+| `notificationsInfoIcon.foreground` | `notifications.background` | `#6692BD` | `#221F1A` | 5.01 | 3 | pass |
+| `syntax:invalid` | `diffEditor.removedTextBackground` | `#D2795C` | `#29201C` | 5.03 | 4.5 | pass |
+| `syntax:quote` | `diffEditor.insertedTextBackground` | `#81909B` | `#141F30` | 5.04 | 4.5 | pass |
+| `gitDecoration.ignoredResourceForeground` | `sideBar.background` | `#8B857F` | `#17120C` | 5.10 | 4.5 | pass |
+| `syntax:quote` | `editor.lineHighlightBackground` | `#81909B` | `#211C17` | 5.15 | 4.5 | pass |
+| `syntax:invalid` | `editor.wordHighlightStrongBackground` | `#D2795C` | `#152129` | 5.17 | 4.5 | pass |
+| `syntax:quote` | `editor.wordHighlightBackground` | `#81909B` | `#181D1F` | 5.18 | 4.5 | pass |
+| `symbolIcon.constructorForeground` | `editorSuggestWidget.background` | `#D2795C` | `#221F1A` | 5.18 | 3 | pass |
+| `symbolIcon.eventForeground` | `editorSuggestWidget.background` | `#D2795C` | `#221F1A` | 5.18 | 3 | pass |
+| `symbolIcon.functionForeground` | `editorSuggestWidget.background` | `#D2795C` | `#221F1A` | 5.18 | 3 | pass |
+| `symbolIcon.keywordForeground` | `editorSuggestWidget.background` | `#D2795C` | `#221F1A` | 5.18 | 3 | pass |
+| `symbolIcon.methodForeground` | `editorSuggestWidget.background` | `#D2795C` | `#221F1A` | 5.18 | 3 | pass |
+| `syntax:invalid` | `editorWidget.background` | `#D2795C` | `#221F1A` | 5.18 | 4.5 | pass |
+| `syntax:invalid` | `peekViewEditor.background` | `#D2795C` | `#221F1A` | 5.18 | 4.5 | pass |
+| `syntax:invalid` | `diffEditor.insertedTextBackground` | `#D2795C` | `#141F30` | 5.23 | 4.5 | pass |
+| `focusBorder` | `editorWidget.background` | `#D37B5E` | `#221F1A` | 5.29 | 3 | pass |
+| `syntax:invalid` | `editor.lineHighlightBackground` | `#D2795C` | `#211C17` | 5.33 | 4.5 | pass |
+| `syntax:quote` | `editor.findMatchBackground` | `#81909B` | `#2D0D25` | 5.35 | 4.5 | pass |
+| `syntax:invalid` | `editor.wordHighlightBackground` | `#D2795C` | `#181D1F` | 5.37 | 4.5 | pass |
+| `syntax:quote` | `editor.findMatchHighlightBackground` | `#81909B` | `#28101F` | 5.40 | 4.5 | pass |
+| `editorHint.foreground` | `editor.background` | `#579995` | `#1C1712` | 5.42 | 4.5 | pass |
+| `editorGutter.addedBackground` | `editorGutter.background` | `#579995` | `#1C1712` | 5.42 | 3 | pass |
+| `syntax:quote` | `editor.background` | `#81909B` | `#1C1712` | 5.42 | 4.5 | pass |
+| `activityErrorBadge.foreground` | `activityErrorBadge.background` | `#1C1712` | `#D96E6D` | 5.42 | 4.5 | pass |
+| `debugView.exceptionLabelForeground` | `debugView.exceptionLabelBackground` | `#1C1712` | `#D96E6D` | 5.42 | 4.5 | pass |
+| `editorError.foreground` | `editor.background` | `#D96E6D` | `#1C1712` | 5.42 | 4.5 | pass |
+| `statusBarItem.errorForeground` | `statusBarItem.errorBackground` | `#1C1712` | `#D96E6D` | 5.42 | 4.5 | pass |
+| `editorError.foreground` | `editor.background` | `#D96E6D` | `#1C1712` | 5.42 | 3 | pass |
+| `editorGutter.deletedBackground` | `editorGutter.background` | `#D96E6D` | `#1C1712` | 5.42 | 3 | pass |
+| `activityWarningBadge.foreground` | `activityWarningBadge.background` | `#1C1712` | `#B6853B` | 5.43 | 4.5 | pass |
+| `editorWarning.foreground` | `editor.background` | `#B6853B` | `#1C1712` | 5.43 | 4.5 | pass |
+| `statusBarItem.warningForeground` | `statusBarItem.warningBackground` | `#1C1712` | `#B6853B` | 5.43 | 4.5 | pass |
+| `editorWarning.foreground` | `editor.background` | `#B6853B` | `#1C1712` | 5.43 | 3 | pass |
+| `editorGutter.modifiedBackground` | `editorGutter.background` | `#B6853B` | `#1C1712` | 5.43 | 3 | pass |
+| `editorInfo.foreground` | `editor.background` | `#6692BD` | `#1C1712` | 5.43 | 4.5 | pass |
+| `editorInfo.foreground` | `editor.background` | `#6692BD` | `#1C1712` | 5.43 | 3 | pass |
+| `syntax:invalid` | `editor.findMatchBackground` | `#D2795C` | `#2D0D25` | 5.54 | 4.5 | pass |
+| `syntax:invalid` | `editor.findMatchHighlightBackground` | `#D2795C` | `#28101F` | 5.60 | 4.5 | pass |
+| `syntax:invalid` | `editor.background` | `#D2795C` | `#1C1712` | 5.62 | 4.5 | pass |
+| `debugIcon.breakpointStackframeForeground` | `sideBar.background` | `#7F955F` | `#17120C` | 5.64 | 3 | pass |
+| `debugIcon.restartForeground` | `sideBar.background` | `#7F955F` | `#17120C` | 5.64 | 3 | pass |
+| `debugIcon.startForeground` | `sideBar.background` | `#7F955F` | `#17120C` | 5.64 | 3 | pass |
+| `extensionIcon.preReleaseForeground` | `sideBar.background` | `#AD7FA9` | `#17120C` | 5.66 | 3 | pass |
+| `extensionIcon.sponsorForeground` | `sideBar.background` | `#AD7FA9` | `#17120C` | 5.66 | 3 | pass |
+| `gitDecoration.conflictingResourceForeground` | `sideBar.background` | `#AD7FA9` | `#17120C` | 5.66 | 4.5 | pass |
+| `agentsMobileDiff.addedForeground` | `sideBar.background` | `#579995` | `#17120C` | 5.67 | 4.5 | pass |
+| `chat.linesAddedForeground` | `sideBar.background` | `#579995` | `#17120C` | 5.67 | 4.5 | pass |
+| `gitDecoration.addedResourceForeground` | `sideBar.background` | `#579995` | `#17120C` | 5.67 | 4.5 | pass |
+| `gitDecoration.untrackedResourceForeground` | `sideBar.background` | `#579995` | `#17120C` | 5.67 | 4.5 | pass |
+| `scmGraph.historyItemHoverAdditionsForeground` | `sideBar.background` | `#579995` | `#17120C` | 5.67 | 3 | pass |
+| `agentsMobileDiff.deletedForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 4.5 | pass |
+| `chat.linesRemovedForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 4.5 | pass |
+| `debugIcon.breakpointForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 3 | pass |
+| `debugIcon.disconnectForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 3 | pass |
+| `debugIcon.stopForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 3 | pass |
+| `errorForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 4.5 | pass |
+| `gitDecoration.deletedResourceForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 4.5 | pass |
+| `gitDecoration.stageDeletedResourceForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 4.5 | pass |
+| `scmGraph.historyItemHoverDeletionsForeground` | `sideBar.background` | `#D96E6D` | `#17120C` | 5.67 | 3 | pass |
+| `agentSessionNeedsInput.foreground` | `sideBar.background` | `#B6853B` | `#17120C` | 5.68 | 4.5 | pass |
+| `agentsMobileDiff.modifiedForeground` | `sideBar.background` | `#B6853B` | `#17120C` | 5.68 | 4.5 | pass |
+| `chat.editedFileForeground` | `sideBar.background` | `#B6853B` | `#17120C` | 5.68 | 4.5 | pass |
+| `chat.mcpCompatibilityWarningForeground` | `sideBar.background` | `#B6853B` | `#17120C` | 5.68 | 4.5 | pass |
+| `extensionIcon.starForeground` | `sideBar.background` | `#B6853B` | `#17120C` | 5.68 | 3 | pass |
+| `gitDecoration.modifiedResourceForeground` | `sideBar.background` | `#B6853B` | `#17120C` | 5.68 | 4.5 | pass |
+| `gitDecoration.stageModifiedResourceForeground` | `sideBar.background` | `#B6853B` | `#17120C` | 5.68 | 4.5 | pass |
+| `mcpIcon.starForeground` | `sideBar.background` | `#B6853B` | `#17120C` | 5.68 | 3 | pass |
+| `debugIcon.continueForeground` | `sideBar.background` | `#6692BD` | `#17120C` | 5.68 | 3 | pass |
+| `debugIcon.pauseForeground` | `sideBar.background` | `#6692BD` | `#17120C` | 5.68 | 3 | pass |
+| `debugIcon.stepBackForeground` | `sideBar.background` | `#6692BD` | `#17120C` | 5.68 | 3 | pass |
+| `debugIcon.stepIntoForeground` | `sideBar.background` | `#6692BD` | `#17120C` | 5.68 | 3 | pass |
+| `debugIcon.stepOutForeground` | `sideBar.background` | `#6692BD` | `#17120C` | 5.68 | 3 | pass |
+| `debugIcon.stepOverForeground` | `sideBar.background` | `#6692BD` | `#17120C` | 5.68 | 3 | pass |
+| `gitDecoration.renamedResourceForeground` | `sideBar.background` | `#6692BD` | `#17120C` | 5.68 | 4.5 | pass |
+| `editorLink.activeForeground` | `editor.background` | `#D37B5E` | `#1C1712` | 5.73 | 4.5 | pass |
+| `editorCursor.foreground` | `editor.background` | `#D37B5E` | `#1C1712` | 5.73 | 3 | pass |
+| `focusBorder` | `editor.background` | `#D37B5E` | `#1C1712` | 5.73 | 3 | pass |
+| `tab.activeBorderTop` | `tab.activeBackground` | `#D37B5E` | `#1C1712` | 5.73 | 3 | pass |
+| `editor.findMatchBorder` | `editor.background` | `#D37B5E` | `#1C1712` | 5.73 | 3 | pass |
+| `chat.workingProgressInsidersIconForeground` | `sideBar.background` | `#D37B5E` | `#17120C` | 6.00 | 3 | pass |
+| `chat.workingProgressStableIconForeground` | `sideBar.background` | `#D37B5E` | `#17120C` | 6.00 | 3 | pass |
+| `debugIcon.breakpointCurrentStackframeForeground` | `sideBar.background` | `#D37B5E` | `#17120C` | 6.00 | 3 | pass |
+| `terminalCursor.foreground` | `terminal.background` | `#D37B5E` | `#17120C` | 6.00 | 3 | pass |
+| `terminalOverviewRuler.cursorForeground` | `terminal.background` | `#D37B5E` | `#17120C` | 6.00 | 3 | pass |
+| `textLink.activeForeground` | `sideBar.background` | `#D37B5E` | `#17120C` | 6.00 | 4.5 | pass |
+| `textLink.foreground` | `sideBar.background` | `#D37B5E` | `#17120C` | 6.00 | 4.5 | pass |
+| `focusBorder` | `sideBar.background` | `#D37B5E` | `#17120C` | 6.00 | 3 | pass |
+| `activityBar.activeBorder` | `activityBar.background` | `#D37B5E` | `#17120C` | 6.00 | 3 | pass |
+| `button.background` | `sideBar.background` | `#D37B5E` | `#17120C` | 6.00 | 3 | pass |
+| `activityBarBadge.foreground` | `activityBarBadge.background` | `#16120E` | `#D37B5E` | 6.00 | 4.5 | pass |
+| `button.foreground` | `button.background` | `#16120E` | `#D37B5E` | 6.00 | 4.5 | pass |
+| `extensionButton.prominentForeground` | `extensionButton.prominentBackground` | `#16120E` | `#D37B5E` | 6.00 | 4.5 | pass |
+| `statusBar.foreground` | `statusBar.background` | `#16120E` | `#D37B5E` | 6.00 | 4.5 | pass |
+| `statusBar.noFolderForeground` | `statusBar.noFolderBackground` | `#16120E` | `#D37B5E` | 6.00 | 4.5 | pass |
+| `statusBarItem.remoteForeground` | `statusBarItem.remoteBackground` | `#16120E` | `#D37B5E` | 6.00 | 4.5 | pass |
+| `input.placeholderForeground` | `input.background` | `#A7A29C` | `#221F1A` | 6.48 | 4.5 | pass |
+| `breadcrumb.foreground` | `editor.background` | `#A7A29C` | `#1C1712` | 7.02 | 4.5 | pass |
+| `editor.foldPlaceholderForeground` | `editor.background` | `#A7A29C` | `#1C1712` | 7.02 | 4.5 | pass |
+| `editor.inlineValuesForeground` | `editor.inlineValuesBackground` | `#A7A29C` | `#1C1712` | 7.02 | 4.5 | pass |
+| `editorCodeLens.foreground` | `editor.background` | `#A7A29C` | `#1C1712` | 7.02 | 4.5 | pass |
+| `editorGhostText.foreground` | `editor.background` | `#A7A29C` | `#1C1712` | 7.02 | 4.5 | pass |
+| `editorInlayHint.foreground` | `editorInlayHint.background` | `#A7A29C` | `#1C1712` | 7.02 | 4.5 | pass |
+| `editorLineNumber.foreground` | `editor.background` | `#A7A29C` | `#1C1712` | 7.02 | 4.5 | pass |
+| `pickerGroup.foreground` | `editor.background` | `#A7A29C` | `#1C1712` | 7.02 | 4.5 | pass |
+| `activityBar.inactiveForeground` | `activityBar.background` | `#A7A29C` | `#17120C` | 7.35 | 4.5 | pass |
+| `debugIcon.breakpointUnverifiedForeground` | `sideBar.background` | `#A7A29C` | `#17120C` | 7.35 | 3 | pass |
+| `descriptionForeground` | `sideBar.background` | `#A7A29C` | `#17120C` | 7.35 | 4.5 | pass |
+| `diffEditor.unchangedRegionForeground` | `diffEditor.unchangedRegionBackground` | `#A7A29C` | `#17120C` | 7.35 | 4.5 | pass |
+| `extensionIcon.privateForeground` | `sideBar.background` | `#A7A29C` | `#17120C` | 7.35 | 3 | pass |
+| `gitDecoration.submoduleResourceForeground` | `sideBar.background` | `#A7A29C` | `#17120C` | 7.35 | 4.5 | pass |
+| `icon.foreground` | `sideBar.background` | `#A7A29C` | `#17120C` | 7.35 | 3 | pass |
+| `peekViewResult.lineForeground` | `peekViewResult.background` | `#A7A29C` | `#17120C` | 7.35 | 4.5 | pass |
+| `tab.inactiveForeground` | `tab.inactiveBackground` | `#A7A29C` | `#17120C` | 7.35 | 4.5 | pass |
+| `terminal.initialHintForeground` | `terminal.background` | `#A7A29C` | `#17120C` | 7.35 | 4.5 | pass |
+| `titleBar.inactiveForeground` | `titleBar.inactiveBackground` | `#A7A29C` | `#17120C` | 7.35 | 4.5 | pass |
+| `syntax:changed` | `editor.selectionBackground` | `#E2AE4D` | `#122632` | 7.71 | 4.5 | pass |
+| `syntax:changed` | `diffEditor.removedTextBackground` | `#E2AE4D` | `#29201C` | 7.89 | 4.5 | pass |
+| `syntax:changed` | `editor.wordHighlightStrongBackground` | `#E2AE4D` | `#152129` | 8.11 | 4.5 | pass |
+| `symbolIcon.constantForeground` | `editorSuggestWidget.background` | `#E2AE4D` | `#221F1A` | 8.13 | 3 | pass |
+| `symbolIcon.enumeratorMemberForeground` | `editorSuggestWidget.background` | `#E2AE4D` | `#221F1A` | 8.13 | 3 | pass |
+| `symbolIcon.numberForeground` | `editorSuggestWidget.background` | `#E2AE4D` | `#221F1A` | 8.13 | 3 | pass |
+| `symbolIcon.stringForeground` | `editorSuggestWidget.background` | `#E2AE4D` | `#221F1A` | 8.13 | 3 | pass |
+| `syntax:changed` | `editorWidget.background` | `#E2AE4D` | `#221F1A` | 8.13 | 4.5 | pass |
+| `syntax:changed` | `peekViewEditor.background` | `#E2AE4D` | `#221F1A` | 8.13 | 4.5 | pass |
+| `syntax:changed` | `diffEditor.insertedTextBackground` | `#E2AE4D` | `#141F30` | 8.20 | 4.5 | pass |
+| `syntax:changed` | `editor.lineHighlightBackground` | `#E2AE4D` | `#211C17` | 8.36 | 4.5 | pass |
+| `syntax:changed` | `editor.wordHighlightBackground` | `#E2AE4D` | `#181D1F` | 8.42 | 4.5 | pass |
+| `syntax:changed` | `editor.findMatchBackground` | `#E2AE4D` | `#2D0D25` | 8.69 | 4.5 | pass |
+| `syntax:changed` | `editor.findMatchHighlightBackground` | `#E2AE4D` | `#28101F` | 8.78 | 4.5 | pass |
+| `syntax:changed` | `editor.background` | `#E2AE4D` | `#1C1712` | 8.80 | 4.5 | pass |
+| `badge.foreground` | `badge.background` | `#EAE4DD` | `#342C24` | 10.86 | 4.5 | pass |
+| `debugView.stateLabelForeground` | `debugView.stateLabelBackground` | `#EAE4DD` | `#342C24` | 10.86 | 4.5 | pass |
+| `profileBadge.foreground` | `profileBadge.background` | `#EAE4DD` | `#342C24` | 10.86 | 4.5 | pass |
+| `menu.selectionForeground` | `menu.selectionBackground` | `#EAE4DD` | `#2C2924` | 11.48 | 4.5 | pass |
+| `syntax:strong` | `editor.selectionBackground` | `#EAE4DD` | `#122632` | 12.33 | 4.5 | pass |
+| `chat.slashCommandForeground` | `chat.slashCommandBackground` | `#EAE4DD` | `#27221C` | 12.49 | 4.5 | pass |
+| `inputOption.activeForeground` | `inputOption.activeBackground` | `#EAE4DD` | `#27221C` | 12.49 | 4.5 | pass |
+| `syntax:strong` | `diffEditor.removedTextBackground` | `#EAE4DD` | `#29201C` | 12.63 | 4.5 | pass |
+| `syntax:strong` | `editor.wordHighlightStrongBackground` | `#EAE4DD` | `#152129` | 12.99 | 4.5 | pass |
+| `button.secondaryForeground` | `button.secondaryBackground` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `chat.avatarForeground` | `chat.avatarBackground` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `commandCenter.foreground` | `commandCenter.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `dropdown.foreground` | `dropdown.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `editorWidget.foreground` | `editorWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `input.foreground` | `input.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `inputValidation.errorForeground` | `inputValidation.errorBackground` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `inputValidation.infoForeground` | `inputValidation.infoBackground` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `inputValidation.warningForeground` | `inputValidation.warningBackground` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `menu.foreground` | `menu.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `notifications.foreground` | `notifications.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `quickInput.foreground` | `quickInput.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `symbolIcon.classForeground` | `editorSuggestWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 3 | pass |
+| `symbolIcon.enumeratorForeground` | `editorSuggestWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 3 | pass |
+| `symbolIcon.fieldForeground` | `editorSuggestWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 3 | pass |
+| `symbolIcon.interfaceForeground` | `editorSuggestWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 3 | pass |
+| `symbolIcon.propertyForeground` | `editorSuggestWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 3 | pass |
+| `symbolIcon.structForeground` | `editorSuggestWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 3 | pass |
+| `symbolIcon.variableForeground` | `editorSuggestWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 3 | pass |
+| `syntax:strong` | `editorWidget.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `syntax:strong` | `peekViewEditor.background` | `#EAE4DD` | `#221F1A` | 13.01 | 4.5 | pass |
+| `syntax:strong` | `diffEditor.insertedTextBackground` | `#EAE4DD` | `#141F30` | 13.12 | 4.5 | pass |
+| `list.activeSelectionForeground` | `list.activeSelectionBackground` | `#EAE4DD` | `#221D17` | 13.25 | 4.5 | pass |
+| `peekViewResult.selectionForeground` | `peekViewResult.selectionBackground` | `#EAE4DD` | `#221D17` | 13.25 | 4.5 | pass |
+| `syntax:strong` | `editor.lineHighlightBackground` | `#EAE4DD` | `#211C17` | 13.39 | 4.5 | pass |
+| `syntax:strong` | `editor.wordHighlightBackground` | `#EAE4DD` | `#181D1F` | 13.48 | 4.5 | pass |
+| `syntax:strong` | `editor.findMatchBackground` | `#EAE4DD` | `#2D0D25` | 13.91 | 4.5 | pass |
+| `syntax:strong` | `editor.findMatchHighlightBackground` | `#EAE4DD` | `#28101F` | 14.05 | 4.5 | pass |
+| `breadcrumb.activeSelectionForeground` | `editor.background` | `#EAE4DD` | `#1C1712` | 14.09 | 4.5 | pass |
+| `breadcrumb.focusForeground` | `editor.background` | `#EAE4DD` | `#1C1712` | 14.09 | 4.5 | pass |
+| `editor.foreground` | `editor.background` | `#EAE4DD` | `#1C1712` | 14.09 | 7 | pass |
+| `editorActiveLineNumber.foreground` | `editor.background` | `#EAE4DD` | `#1C1712` | 14.09 | 4.5 | pass |
+| `editorLineNumber.activeForeground` | `editor.background` | `#EAE4DD` | `#1C1712` | 14.09 | 4.5 | pass |
+| `statusBar.debuggingForeground` | `statusBar.debuggingBackground` | `#1C1712` | `#EAE4DD` | 14.09 | 4.5 | pass |
+| `tab.activeForeground` | `tab.activeBackground` | `#EAE4DD` | `#1C1712` | 14.09 | 4.5 | pass |
+| `syntax:strong` | `editor.background` | `#EAE4DD` | `#1C1712` | 14.09 | 4.5 | pass |
+| `activityBar.foreground` | `activityBar.background` | `#EAE4DD` | `#17120C` | 14.75 | 4.5 | pass |
+| `charts.foreground` | `sideBar.background` | `#EAE4DD` | `#17120C` | 14.75 | 3 | pass |
+| `foreground` | `sideBar.background` | `#EAE4DD` | `#17120C` | 14.75 | 7 | pass |
+| `keybindingLabel.foreground` | `keybindingLabel.background` | `#EAE4DD` | `#17120C` | 14.75 | 4.5 | pass |
+| `peekViewResult.fileForeground` | `peekViewResult.background` | `#EAE4DD` | `#17120C` | 14.75 | 4.5 | pass |
+| `settings.headerForeground` | `sideBar.background` | `#EAE4DD` | `#17120C` | 14.75 | 4.5 | pass |
+| `sideBar.foreground` | `sideBar.background` | `#EAE4DD` | `#17120C` | 14.75 | 4.5 | pass |
+| `sideBarSectionHeader.foreground` | `sideBarSectionHeader.background` | `#EAE4DD` | `#17120C` | 14.75 | 4.5 | pass |
+| `terminal.foreground` | `terminal.background` | `#EAE4DD` | `#17120C` | 14.75 | 7 | pass |
+| `textPreformat.foreground` | `textPreformat.background` | `#EAE4DD` | `#17120C` | 14.75 | 4.5 | pass |
+| `titleBar.activeForeground` | `titleBar.activeBackground` | `#EAE4DD` | `#17120C` | 14.75 | 4.5 | pass |
+
+</details>
+
+## Saggar Terracotta Light
+
+| Kind | Pairs | Lowest contrast | Failures |
+| --- | ---: | ---: | ---: |
+| primary text | 3 | 16.08:1 | 0 |
+| text | 88 | 4.50:1 | 0 |
+| non-text | 65 | 3.00:1 | 0 |
+| syntax | 44 | 4.51:1 | 0 |
+
+### Syntax distinguishability (ΔE_OK, minimum over pairs)
+
+| Vision | Minimum ΔE_OK | Threshold | Closest pair | Result |
+| --- | ---: | ---: | --- | --- |
+| normal vision | 0.131 | 0.10 | `#A84B2C` – `#694900` | pass |
+| protanopia (Machado 2009) | 0.060 | 0.05 | `#A84B2C` – `#694900` | pass |
+| deuteranopia (Machado 2009) | 0.102 | 0.05 | `#A84B2C` – `#694900` | pass |
+| tritanopia (Machado 2009) | 0.123 | 0.05 | `#5D6971` – `#694900` | pass |
+| tritanopia (Brettel 1997) | 0.108 | 0.05 | `#5D6971` – `#694900` | pass |
+
+<details><summary>Full ΔE_OK matrix — normal vision (threshold 0.10)</summary>
+
+| | `#5D6971` | `#A84B2C` | `#19140F` | `#694900` |
+| --- | ---: | ---: | ---: | ---: |
+| `#5D6971` comment/quote | · | 0.150 | 0.320 | 0.136 |
+| `#A84B2C` keyword/storage/escape/… | 0.150 | · | 0.353 | 0.131 |
+| `#19140F` operator/punctuation/function/… | 0.320 | 0.353 | · | 0.246 |
+| `#694900` string/regexp/number/… | 0.136 | 0.131 | 0.246 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — protanopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#5D6971` | `#A84B2C` | `#19140F` | `#694900` |
+| --- | ---: | ---: | ---: | ---: |
+| `#5D6971` comment/quote | · | 0.100 | 0.330 | 0.149 |
+| `#A84B2C` keyword/storage/escape/… | 0.100 | · | 0.281 | 0.060 |
+| `#19140F` operator/punctuation/function/… | 0.330 | 0.281 | · | 0.228 |
+| `#694900` string/regexp/number/… | 0.149 | 0.060 | 0.228 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — deuteranopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#5D6971` | `#A84B2C` | `#19140F` | `#694900` |
+| --- | ---: | ---: | ---: | ---: |
+| `#5D6971` comment/quote | · | 0.111 | 0.317 | 0.130 |
+| `#A84B2C` keyword/storage/escape/… | 0.111 | · | 0.351 | 0.102 |
+| `#19140F` operator/punctuation/function/… | 0.317 | 0.351 | · | 0.252 |
+| `#694900` string/regexp/number/… | 0.130 | 0.102 | 0.252 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — tritanopia (Machado 2009) (threshold 0.05)</summary>
+
+| | `#5D6971` | `#A84B2C` | `#19140F` | `#694900` |
+| --- | ---: | ---: | ---: | ---: |
+| `#5D6971` comment/quote | · | 0.188 | 0.317 | 0.123 |
+| `#A84B2C` keyword/storage/escape/… | 0.188 | · | 0.367 | 0.136 |
+| `#19140F` operator/punctuation/function/… | 0.317 | 0.367 | · | 0.243 |
+| `#694900` string/regexp/number/… | 0.123 | 0.136 | 0.243 | · |
+
+</details>
+
+<details><summary>Full ΔE_OK matrix — tritanopia (Brettel 1997) (threshold 0.05)</summary>
+
+| | `#5D6971` | `#A84B2C` | `#19140F` | `#694900` |
+| --- | ---: | ---: | ---: | ---: |
+| `#5D6971` comment/quote | · | 0.148 | 0.318 | 0.108 |
+| `#A84B2C` keyword/storage/escape/… | 0.148 | · | 0.354 | 0.121 |
+| `#19140F` operator/punctuation/function/… | 0.318 | 0.354 | · | 0.242 |
+| `#694900` string/regexp/number/… | 0.108 | 0.121 | 0.242 | · |
+
+</details>
+
+### Editor tints: visibility against the editor background (ΔE_OK, worst vision)
+
+| Key | Worst ΔE_OK | Worst vision |
+| --- | ---: | --- |
+| `editor.selectionBackground` | 0.060 | tritanopia (Brettel 1997) |
+| `editor.findMatchBackground` | 0.031 | tritanopia (Machado 2009) |
+| `diffEditor.insertedTextBackground` | 0.040 | protanopia (Machado 2009) |
+| `diffEditor.removedTextBackground` | 0.050 | deuteranopia (Machado 2009) |
+
+<details><summary>Every text/background pair</summary>
+
+| Foreground | Background | fg | bg (as displayed) | Contrast | Min | Result |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| `disabledForeground` | `sideBar.background` | `#A29E98` | `#F8EFE5` | 2.34 | 4.5 | exempt (WCAG 1.4.3: text of inactive (disabled) UI components) |
+| `debugIcon.breakpointDisabledForeground` | `sideBar.background` | `#908A83` | `#F8EFE5` | 3.00 | 3 | pass |
+| `checkbox.border` | `sideBar.background` | `#908A83` | `#F8EFE5` | 3.00 | 3 | pass |
+| `chat.workingProgressInsidersIconForeground` | `sideBar.background` | `#D17050` | `#F8EFE5` | 3.01 | 3 | pass |
+| `chat.workingProgressStableIconForeground` | `sideBar.background` | `#D17050` | `#F8EFE5` | 3.01 | 3 | pass |
+| `activityBar.activeBorder` | `activityBar.background` | `#D17050` | `#F8EFE5` | 3.01 | 3 | pass |
+| `button.background` | `sideBar.background` | `#D17050` | `#F8EFE5` | 3.01 | 3 | pass |
+| `editorGutter.commentRangeForeground` | `editorGutter.background` | `#908A83` | `#FEF7EE` | 3.21 | 3 | pass |
+| `tab.activeBorderTop` | `tab.activeBackground` | `#D17050` | `#FEF7EE` | 3.21 | 3 | pass |
+| `debugIcon.breakpointCurrentStackframeForeground` | `sideBar.background` | `#CA6949` | `#F8EFE5` | 3.28 | 3 | pass |
+| `terminalCursor.foreground` | `terminal.background` | `#CA6949` | `#F8EFE5` | 3.28 | 3 | pass |
+| `terminalOverviewRuler.cursorForeground` | `terminal.background` | `#CA6949` | `#F8EFE5` | 3.28 | 3 | pass |
+| `focusBorder` | `sideBar.background` | `#CA6949` | `#F8EFE5` | 3.28 | 3 | pass |
+| `input.border` | `input.background` | `#908A83` | `#FFFCF8` | 3.34 | 3 | pass |
+| `dropdown.border` | `dropdown.background` | `#908A83` | `#FFFCF8` | 3.34 | 3 | pass |
+| `editorCursor.foreground` | `editor.background` | `#CA6949` | `#FEF7EE` | 3.51 | 3 | pass |
+| `focusBorder` | `editor.background` | `#CA6949` | `#FEF7EE` | 3.51 | 3 | pass |
+| `editor.findMatchBorder` | `editor.background` | `#CA6949` | `#FEF7EE` | 3.51 | 3 | pass |
+| `focusBorder` | `editorWidget.background` | `#CA6949` | `#FFFCF8` | 3.65 | 3 | pass |
+| `textLink.activeForeground` | `sideBar.background` | `#B05233` | `#F8EFE5` | 4.50 | 4.5 | pass |
+| `textLink.foreground` | `sideBar.background` | `#B05233` | `#F8EFE5` | 4.50 | 4.5 | pass |
+| `syntax:quote` | `diffEditor.removedTextBackground` | `#5D6971` | `#FDE0D3` | 4.51 | 4.5 | pass |
+| `syntax:invalid` | `diffEditor.removedTextBackground` | `#A84B2C` | `#FDE0D3` | 4.53 | 4.5 | pass |
+| `syntax:quote` | `editor.selectionBackground` | `#5D6971` | `#FEE59A` | 4.53 | 4.5 | pass |
+| `syntax:invalid` | `editor.selectionBackground` | `#A84B2C` | `#FEE59A` | 4.55 | 4.5 | pass |
+| `syntax:quote` | `diffEditor.insertedTextBackground` | `#5D6971` | `#E3EBF3` | 4.68 | 4.5 | pass |
+| `syntax:invalid` | `diffEditor.insertedTextBackground` | `#A84B2C` | `#E3EBF3` | 4.70 | 4.5 | pass |
+| `syntax:quote` | `editor.wordHighlightStrongBackground` | `#5D6971` | `#FEEAB4` | 4.74 | 4.5 | pass |
+| `syntax:invalid` | `editor.wordHighlightStrongBackground` | `#A84B2C` | `#FEEAB4` | 4.76 | 4.5 | pass |
+| `editorLink.activeForeground` | `editor.background` | `#B05233` | `#FEF7EE` | 4.82 | 4.5 | pass |
+| `syntax:quote` | `editor.findMatchBackground` | `#5D6971` | `#FEE8F2` | 4.84 | 4.5 | pass |
+| `syntax:invalid` | `editor.findMatchBackground` | `#A84B2C` | `#FEE8F2` | 4.87 | 4.5 | pass |
+| `syntax:quote` | `editor.wordHighlightBackground` | `#5D6971` | `#FEEFCC` | 4.95 | 4.5 | pass |
+| `syntax:quote` | `editor.findMatchHighlightBackground` | `#5D6971` | `#FEECF0` | 4.96 | 4.5 | pass |
+| `syntax:invalid` | `editor.wordHighlightBackground` | `#A84B2C` | `#FEEFCC` | 4.97 | 4.5 | pass |
+| `syntax:invalid` | `editor.findMatchHighlightBackground` | `#A84B2C` | `#FEECF0` | 4.98 | 4.5 | pass |
+| `gitDecoration.ignoredResourceForeground` | `sideBar.background` | `#69635D` | `#F8EFE5` | 5.21 | 4.5 | pass |
+| `syntax:quote` | `editor.background` | `#5D6971` | `#FEF7EE` | 5.30 | 4.5 | pass |
+| `syntax:quote` | `editor.lineHighlightBackground` | `#5D6971` | `#FEF7EE` | 5.30 | 4.5 | pass |
+| `syntax:invalid` | `editor.background` | `#A84B2C` | `#FEF7EE` | 5.33 | 4.5 | pass |
+| `syntax:invalid` | `editor.lineHighlightBackground` | `#A84B2C` | `#FEF7EE` | 5.33 | 4.5 | pass |
+| `syntax:quote` | `editorWidget.background` | `#5D6971` | `#FFFCF8` | 5.51 | 4.5 | pass |
+| `syntax:quote` | `peekViewEditor.background` | `#5D6971` | `#FFFCF8` | 5.51 | 4.5 | pass |
+| `symbolIcon.constructorForeground` | `editorSuggestWidget.background` | `#A84B2C` | `#FFFCF8` | 5.54 | 3 | pass |
+| `symbolIcon.eventForeground` | `editorSuggestWidget.background` | `#A84B2C` | `#FFFCF8` | 5.54 | 3 | pass |
+| `symbolIcon.functionForeground` | `editorSuggestWidget.background` | `#A84B2C` | `#FFFCF8` | 5.54 | 3 | pass |
+| `symbolIcon.keywordForeground` | `editorSuggestWidget.background` | `#A84B2C` | `#FFFCF8` | 5.54 | 3 | pass |
+| `symbolIcon.methodForeground` | `editorSuggestWidget.background` | `#A84B2C` | `#FFFCF8` | 5.54 | 3 | pass |
+| `syntax:invalid` | `editorWidget.background` | `#A84B2C` | `#FFFCF8` | 5.54 | 4.5 | pass |
+| `syntax:invalid` | `peekViewEditor.background` | `#A84B2C` | `#FFFCF8` | 5.54 | 4.5 | pass |
+| `agentsMobileDiff.addedForeground` | `sideBar.background` | `#156965` | `#F8EFE5` | 5.70 | 4.5 | pass |
+| `chat.linesAddedForeground` | `sideBar.background` | `#156965` | `#F8EFE5` | 5.70 | 4.5 | pass |
+| `gitDecoration.addedResourceForeground` | `sideBar.background` | `#156965` | `#F8EFE5` | 5.70 | 4.5 | pass |
+| `gitDecoration.untrackedResourceForeground` | `sideBar.background` | `#156965` | `#F8EFE5` | 5.70 | 4.5 | pass |
+| `scmGraph.historyItemHoverAdditionsForeground` | `sideBar.background` | `#156965` | `#F8EFE5` | 5.70 | 3 | pass |
+| `debugIcon.continueForeground` | `sideBar.background` | `#31618E` | `#F8EFE5` | 5.72 | 3 | pass |
+| `debugIcon.pauseForeground` | `sideBar.background` | `#31618E` | `#F8EFE5` | 5.72 | 3 | pass |
+| `debugIcon.stepBackForeground` | `sideBar.background` | `#31618E` | `#F8EFE5` | 5.72 | 3 | pass |
+| `debugIcon.stepIntoForeground` | `sideBar.background` | `#31618E` | `#F8EFE5` | 5.72 | 3 | pass |
+| `debugIcon.stepOutForeground` | `sideBar.background` | `#31618E` | `#F8EFE5` | 5.72 | 3 | pass |
+| `debugIcon.stepOverForeground` | `sideBar.background` | `#31618E` | `#F8EFE5` | 5.72 | 3 | pass |
+| `gitDecoration.renamedResourceForeground` | `sideBar.background` | `#31618E` | `#F8EFE5` | 5.72 | 4.5 | pass |
+| `debugIcon.breakpointStackframeForeground` | `sideBar.background` | `#4E6529` | `#F8EFE5` | 5.74 | 3 | pass |
+| `debugIcon.restartForeground` | `sideBar.background` | `#4E6529` | `#F8EFE5` | 5.74 | 3 | pass |
+| `debugIcon.startForeground` | `sideBar.background` | `#4E6529` | `#F8EFE5` | 5.74 | 3 | pass |
+| `agentSessionNeedsInput.foreground` | `sideBar.background` | `#805500` | `#F8EFE5` | 5.74 | 4.5 | pass |
+| `agentsMobileDiff.modifiedForeground` | `sideBar.background` | `#805500` | `#F8EFE5` | 5.74 | 4.5 | pass |
+| `chat.editedFileForeground` | `sideBar.background` | `#805500` | `#F8EFE5` | 5.74 | 4.5 | pass |
+| `chat.mcpCompatibilityWarningForeground` | `sideBar.background` | `#805500` | `#F8EFE5` | 5.74 | 4.5 | pass |
+| `extensionIcon.starForeground` | `sideBar.background` | `#805500` | `#F8EFE5` | 5.74 | 3 | pass |
+| `gitDecoration.modifiedResourceForeground` | `sideBar.background` | `#805500` | `#F8EFE5` | 5.74 | 4.5 | pass |
+| `gitDecoration.stageModifiedResourceForeground` | `sideBar.background` | `#805500` | `#F8EFE5` | 5.74 | 4.5 | pass |
+| `mcpIcon.starForeground` | `sideBar.background` | `#805500` | `#F8EFE5` | 5.74 | 3 | pass |
+| `agentsMobileDiff.deletedForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 4.5 | pass |
+| `chat.linesRemovedForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 4.5 | pass |
+| `debugIcon.breakpointForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 3 | pass |
+| `debugIcon.disconnectForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 3 | pass |
+| `debugIcon.stopForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 3 | pass |
+| `errorForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 4.5 | pass |
+| `gitDecoration.deletedResourceForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 4.5 | pass |
+| `gitDecoration.stageDeletedResourceForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 4.5 | pass |
+| `scmGraph.historyItemHoverDeletionsForeground` | `sideBar.background` | `#A7353A` | `#F8EFE5` | 5.75 | 3 | pass |
+| `extensionIcon.preReleaseForeground` | `sideBar.background` | `#7D4D79` | `#F8EFE5` | 5.75 | 3 | pass |
+| `extensionIcon.sponsorForeground` | `sideBar.background` | `#7D4D79` | `#F8EFE5` | 5.75 | 3 | pass |
+| `gitDecoration.conflictingResourceForeground` | `sideBar.background` | `#7D4D79` | `#F8EFE5` | 5.75 | 4.5 | pass |
+| `activityBarBadge.foreground` | `activityBarBadge.background` | `#060402` | `#D17050` | 5.99 | 4.5 | pass |
+| `button.foreground` | `button.background` | `#060402` | `#D17050` | 5.99 | 4.5 | pass |
+| `extensionButton.prominentForeground` | `extensionButton.prominentBackground` | `#060402` | `#D17050` | 5.99 | 4.5 | pass |
+| `statusBar.foreground` | `statusBar.background` | `#060402` | `#D17050` | 5.99 | 4.5 | pass |
+| `statusBar.noFolderForeground` | `statusBar.noFolderBackground` | `#060402` | `#D17050` | 5.99 | 4.5 | pass |
+| `statusBarItem.remoteForeground` | `statusBarItem.remoteBackground` | `#060402` | `#D17050` | 5.99 | 4.5 | pass |
+| `editorHint.foreground` | `editor.background` | `#156965` | `#FEF7EE` | 6.10 | 4.5 | pass |
+| `editorGutter.addedBackground` | `editorGutter.background` | `#156965` | `#FEF7EE` | 6.10 | 3 | pass |
+| `editorInfo.foreground` | `editor.background` | `#31618E` | `#FEF7EE` | 6.11 | 4.5 | pass |
+| `editorInfo.foreground` | `editor.background` | `#31618E` | `#FEF7EE` | 6.11 | 3 | pass |
+| `activityWarningBadge.foreground` | `activityWarningBadge.background` | `#FEF7EE` | `#805500` | 6.14 | 4.5 | pass |
+| `editorWarning.foreground` | `editor.background` | `#805500` | `#FEF7EE` | 6.14 | 4.5 | pass |
+| `statusBarItem.warningForeground` | `statusBarItem.warningBackground` | `#FEF7EE` | `#805500` | 6.14 | 4.5 | pass |
+| `editorWarning.foreground` | `editor.background` | `#805500` | `#FEF7EE` | 6.14 | 3 | pass |
+| `editorGutter.modifiedBackground` | `editorGutter.background` | `#805500` | `#FEF7EE` | 6.14 | 3 | pass |
+| `activityErrorBadge.foreground` | `activityErrorBadge.background` | `#FEF7EE` | `#A7353A` | 6.15 | 4.5 | pass |
+| `debugView.exceptionLabelForeground` | `debugView.exceptionLabelBackground` | `#FEF7EE` | `#A7353A` | 6.15 | 4.5 | pass |
+| `editorError.foreground` | `editor.background` | `#A7353A` | `#FEF7EE` | 6.15 | 4.5 | pass |
+| `statusBarItem.errorForeground` | `statusBarItem.errorBackground` | `#FEF7EE` | `#A7353A` | 6.15 | 4.5 | pass |
+| `editorError.foreground` | `editor.background` | `#A7353A` | `#FEF7EE` | 6.15 | 3 | pass |
+| `editorGutter.deletedBackground` | `editorGutter.background` | `#A7353A` | `#FEF7EE` | 6.15 | 3 | pass |
+| `editorSuggestWidget.highlightForeground` | `editorSuggestWidget.background` | `#31618E` | `#FFFCF8` | 6.35 | 4.5 | pass |
+| `notificationsInfoIcon.foreground` | `notifications.background` | `#31618E` | `#FFFCF8` | 6.35 | 3 | pass |
+| `notificationsWarningIcon.foreground` | `notifications.background` | `#805500` | `#FFFCF8` | 6.38 | 3 | pass |
+| `notificationsErrorIcon.foreground` | `notifications.background` | `#A7353A` | `#FFFCF8` | 6.39 | 3 | pass |
+| `syntax:changed` | `diffEditor.removedTextBackground` | `#694900` | `#FDE0D3` | 6.57 | 4.5 | pass |
+| `syntax:changed` | `editor.selectionBackground` | `#694900` | `#FEE59A` | 6.61 | 4.5 | pass |
+| `syntax:changed` | `diffEditor.insertedTextBackground` | `#694900` | `#E3EBF3` | 6.83 | 4.5 | pass |
+| `activityBar.inactiveForeground` | `activityBar.background` | `#56514B` | `#F8EFE5` | 6.91 | 4.5 | pass |
+| `debugIcon.breakpointUnverifiedForeground` | `sideBar.background` | `#56514B` | `#F8EFE5` | 6.91 | 3 | pass |
+| `descriptionForeground` | `sideBar.background` | `#56514B` | `#F8EFE5` | 6.91 | 4.5 | pass |
+| `diffEditor.unchangedRegionForeground` | `diffEditor.unchangedRegionBackground` | `#56514B` | `#F8EFE5` | 6.91 | 4.5 | pass |
+| `extensionIcon.privateForeground` | `sideBar.background` | `#56514B` | `#F8EFE5` | 6.91 | 3 | pass |
+| `gitDecoration.submoduleResourceForeground` | `sideBar.background` | `#56514B` | `#F8EFE5` | 6.91 | 4.5 | pass |
+| `icon.foreground` | `sideBar.background` | `#56514B` | `#F8EFE5` | 6.91 | 3 | pass |
+| `peekViewResult.lineForeground` | `peekViewResult.background` | `#56514B` | `#F8EFE5` | 6.91 | 4.5 | pass |
+| `tab.inactiveForeground` | `tab.inactiveBackground` | `#56514B` | `#F8EFE5` | 6.91 | 4.5 | pass |
+| `terminal.initialHintForeground` | `terminal.background` | `#56514B` | `#F8EFE5` | 6.91 | 4.5 | pass |
+| `titleBar.inactiveForeground` | `titleBar.inactiveBackground` | `#56514B` | `#F8EFE5` | 6.91 | 4.5 | pass |
+| `syntax:changed` | `editor.wordHighlightStrongBackground` | `#694900` | `#FEEAB4` | 6.91 | 4.5 | pass |
+| `syntax:changed` | `editor.findMatchBackground` | `#694900` | `#FEE8F2` | 7.06 | 4.5 | pass |
+| `syntax:changed` | `editor.wordHighlightBackground` | `#694900` | `#FEEFCC` | 7.22 | 4.5 | pass |
+| `syntax:changed` | `editor.findMatchHighlightBackground` | `#694900` | `#FEECF0` | 7.23 | 4.5 | pass |
+| `breadcrumb.foreground` | `editor.background` | `#56514B` | `#FEF7EE` | 7.39 | 4.5 | pass |
+| `editor.foldPlaceholderForeground` | `editor.background` | `#56514B` | `#FEF7EE` | 7.39 | 4.5 | pass |
+| `editor.inlineValuesForeground` | `editor.inlineValuesBackground` | `#56514B` | `#FEF7EE` | 7.39 | 4.5 | pass |
+| `editorCodeLens.foreground` | `editor.background` | `#56514B` | `#FEF7EE` | 7.39 | 4.5 | pass |
+| `editorGhostText.foreground` | `editor.background` | `#56514B` | `#FEF7EE` | 7.39 | 4.5 | pass |
+| `editorInlayHint.foreground` | `editorInlayHint.background` | `#56514B` | `#FEF7EE` | 7.39 | 4.5 | pass |
+| `editorLineNumber.foreground` | `editor.background` | `#56514B` | `#FEF7EE` | 7.39 | 4.5 | pass |
+| `pickerGroup.foreground` | `editor.background` | `#56514B` | `#FEF7EE` | 7.39 | 4.5 | pass |
+| `input.placeholderForeground` | `input.background` | `#56514B` | `#FFFCF8` | 7.68 | 4.5 | pass |
+| `syntax:changed` | `editor.background` | `#694900` | `#FEF7EE` | 7.74 | 4.5 | pass |
+| `syntax:changed` | `editor.lineHighlightBackground` | `#694900` | `#FEF7EE` | 7.74 | 4.5 | pass |
+| `symbolIcon.constantForeground` | `editorSuggestWidget.background` | `#694900` | `#FFFCF8` | 8.04 | 3 | pass |
+| `symbolIcon.enumeratorMemberForeground` | `editorSuggestWidget.background` | `#694900` | `#FFFCF8` | 8.04 | 3 | pass |
+| `symbolIcon.numberForeground` | `editorSuggestWidget.background` | `#694900` | `#FFFCF8` | 8.04 | 3 | pass |
+| `symbolIcon.stringForeground` | `editorSuggestWidget.background` | `#694900` | `#FFFCF8` | 8.04 | 3 | pass |
+| `syntax:changed` | `editorWidget.background` | `#694900` | `#FFFCF8` | 8.04 | 4.5 | pass |
+| `syntax:changed` | `peekViewEditor.background` | `#694900` | `#FFFCF8` | 8.04 | 4.5 | pass |
+| `badge.foreground` | `badge.background` | `#19140F` | `#E5DBCF` | 13.38 | 4.5 | pass |
+| `debugView.stateLabelForeground` | `debugView.stateLabelBackground` | `#19140F` | `#E5DBCF` | 13.38 | 4.5 | pass |
+| `profileBadge.foreground` | `profileBadge.background` | `#19140F` | `#E5DBCF` | 13.38 | 4.5 | pass |
+| `list.activeSelectionForeground` | `list.activeSelectionBackground` | `#19140F` | `#E9E0D6` | 14.02 | 4.5 | pass |
+| `peekViewResult.selectionForeground` | `peekViewResult.selectionBackground` | `#19140F` | `#E9E0D6` | 14.02 | 4.5 | pass |
+| `syntax:strong` | `diffEditor.removedTextBackground` | `#19140F` | `#FDE0D3` | 14.61 | 4.5 | pass |
+| `syntax:strong` | `editor.selectionBackground` | `#19140F` | `#FEE59A` | 14.71 | 4.5 | pass |
+| `chat.slashCommandForeground` | `chat.slashCommandBackground` | `#19140F` | `#EEE7DE` | 14.91 | 4.5 | pass |
+| `inputOption.activeForeground` | `inputOption.activeBackground` | `#19140F` | `#EEE7DE` | 14.91 | 4.5 | pass |
+| `syntax:strong` | `diffEditor.insertedTextBackground` | `#19140F` | `#E3EBF3` | 15.19 | 4.5 | pass |
+| `syntax:strong` | `editor.wordHighlightStrongBackground` | `#19140F` | `#FEEAB4` | 15.36 | 4.5 | pass |
+| `menu.selectionForeground` | `menu.selectionBackground` | `#19140F` | `#EFECE8` | 15.53 | 4.5 | pass |
+| `syntax:strong` | `editor.findMatchBackground` | `#19140F` | `#FEE8F2` | 15.71 | 4.5 | pass |
+| `syntax:strong` | `editor.wordHighlightBackground` | `#19140F` | `#FEEFCC` | 16.05 | 4.5 | pass |
+| `activityBar.foreground` | `activityBar.background` | `#19140F` | `#F8EFE5` | 16.08 | 4.5 | pass |
+| `charts.foreground` | `sideBar.background` | `#19140F` | `#F8EFE5` | 16.08 | 3 | pass |
+| `foreground` | `sideBar.background` | `#19140F` | `#F8EFE5` | 16.08 | 7 | pass |
+| `keybindingLabel.foreground` | `keybindingLabel.background` | `#19140F` | `#F8EFE5` | 16.08 | 4.5 | pass |
+| `peekViewResult.fileForeground` | `peekViewResult.background` | `#19140F` | `#F8EFE5` | 16.08 | 4.5 | pass |
+| `settings.headerForeground` | `sideBar.background` | `#19140F` | `#F8EFE5` | 16.08 | 4.5 | pass |
+| `sideBar.foreground` | `sideBar.background` | `#19140F` | `#F8EFE5` | 16.08 | 4.5 | pass |
+| `sideBarSectionHeader.foreground` | `sideBarSectionHeader.background` | `#19140F` | `#F8EFE5` | 16.08 | 4.5 | pass |
+| `terminal.foreground` | `terminal.background` | `#19140F` | `#F8EFE5` | 16.08 | 7 | pass |
+| `textPreformat.foreground` | `textPreformat.background` | `#19140F` | `#F8EFE5` | 16.08 | 4.5 | pass |
+| `titleBar.activeForeground` | `titleBar.activeBackground` | `#19140F` | `#F8EFE5` | 16.08 | 4.5 | pass |
+| `syntax:strong` | `editor.findMatchHighlightBackground` | `#19140F` | `#FEECF0` | 16.09 | 4.5 | pass |
+| `breadcrumb.activeSelectionForeground` | `editor.background` | `#19140F` | `#FEF7EE` | 17.20 | 4.5 | pass |
+| `breadcrumb.focusForeground` | `editor.background` | `#19140F` | `#FEF7EE` | 17.20 | 4.5 | pass |
+| `editor.foreground` | `editor.background` | `#19140F` | `#FEF7EE` | 17.20 | 7 | pass |
+| `editorActiveLineNumber.foreground` | `editor.background` | `#19140F` | `#FEF7EE` | 17.20 | 4.5 | pass |
+| `editorLineNumber.activeForeground` | `editor.background` | `#19140F` | `#FEF7EE` | 17.20 | 4.5 | pass |
+| `statusBar.debuggingForeground` | `statusBar.debuggingBackground` | `#FEF7EE` | `#19140F` | 17.20 | 4.5 | pass |
+| `tab.activeForeground` | `tab.activeBackground` | `#19140F` | `#FEF7EE` | 17.20 | 4.5 | pass |
+| `syntax:strong` | `editor.background` | `#19140F` | `#FEF7EE` | 17.20 | 4.5 | pass |
+| `syntax:strong` | `editor.lineHighlightBackground` | `#19140F` | `#FEF7EE` | 17.20 | 4.5 | pass |
+| `button.secondaryForeground` | `button.secondaryBackground` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `chat.avatarForeground` | `chat.avatarBackground` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `commandCenter.foreground` | `commandCenter.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `dropdown.foreground` | `dropdown.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `editorWidget.foreground` | `editorWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `input.foreground` | `input.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `inputValidation.errorForeground` | `inputValidation.errorBackground` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `inputValidation.infoForeground` | `inputValidation.infoBackground` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `inputValidation.warningForeground` | `inputValidation.warningBackground` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `menu.foreground` | `menu.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `notifications.foreground` | `notifications.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `quickInput.foreground` | `quickInput.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `symbolIcon.classForeground` | `editorSuggestWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 3 | pass |
+| `symbolIcon.enumeratorForeground` | `editorSuggestWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 3 | pass |
+| `symbolIcon.fieldForeground` | `editorSuggestWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 3 | pass |
+| `symbolIcon.interfaceForeground` | `editorSuggestWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 3 | pass |
+| `symbolIcon.propertyForeground` | `editorSuggestWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 3 | pass |
+| `symbolIcon.structForeground` | `editorSuggestWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 3 | pass |
+| `symbolIcon.variableForeground` | `editorSuggestWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 3 | pass |
+| `syntax:strong` | `editorWidget.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
+| `syntax:strong` | `peekViewEditor.background` | `#19140F` | `#FFFCF8` | 17.88 | 4.5 | pass |
 
 </details>
 

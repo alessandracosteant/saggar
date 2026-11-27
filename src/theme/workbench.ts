@@ -36,7 +36,7 @@ export function workbenchColors(p: Palette, d: Direction): Record<string, string
   const dark = p.variant === 'dark';
   const shadow = dark ? '#00000066' : '#00000014';
 
-  return {
+  const colors: Record<string, string> = {
     // ── base ──────────────────────────────────────────────────────────────────
     foreground: c('fg'),
     descriptionForeground: c('fg.muted'),
@@ -561,4 +561,26 @@ export function workbenchColors(p: Palette, d: Direction): Record<string, string
     'agentsMobileDiff.deletedForeground': c('error'),
     'agentsMobileDiff.modifiedForeground': c('warning'),
   };
+  // Terracotta: the accent becomes part of the frame — a clay status bar (dark text, solved to
+  // ≥ 4.5:1 by button.fg) and an ink status bar while debugging, so the state change still shows.
+  if (!d.preciousClay) {
+    Object.assign(colors, {
+      'statusBar.background': c('accent'),
+      'statusBar.foreground': c('button.fg'),
+      'statusBar.border': c('accent'),
+      'statusBar.noFolderBackground': c('accent'),
+      'statusBar.noFolderForeground': c('button.fg'),
+      'statusBar.debuggingBackground': c('fg'),
+      'statusBar.debuggingForeground': c('bg'),
+      'statusBarItem.remoteBackground': c('accent'),
+      'statusBarItem.remoteForeground': c('button.fg'),
+      'statusBarItem.offlineBackground': c('accent'),
+      'statusBarItem.errorBackground': c('error'),
+      'statusBarItem.errorForeground': c('bg'),
+      'statusBarItem.warningBackground': c('warning'),
+      'statusBarItem.warningForeground': c('bg'),
+      'panelTitle.activeBorder': c('accent'),
+    });
+  }
+  return colors;
 }

@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coverage, COLOR_KEYS, VSCODE_VERSION, type Status } from '../src/theme/coverage.ts';
-import { VARIANTS } from '../src/palette/hues.ts';
+import { THEME_FILES } from '../src/theme/vscode.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const lines: string[] = [
@@ -22,16 +22,14 @@ const lines: string[] = [
   '',
 ];
 let failed = false;
-for (const variant of VARIANTS) {
-  const theme = JSON.parse(
-    readFileSync(join(ROOT, 'themes', `saggar-${variant}.json`), 'utf8'),
-  ) as {
+for (const { path, variant, label } of THEME_FILES) {
+  const theme = JSON.parse(readFileSync(join(ROOT, path), 'utf8')) as {
     colors: Record<string, string>;
   };
   const r = coverage(theme.colors, variant);
   const count = (s: Status): number => [...r.status.values()].filter((x) => x === s).length;
   lines.push(
-    `## ${variant}`,
+    `## ${label}`,
     '',
     '| covered | inherits | none | justified | LEAK | unknown keys set |',
     '| ---: | ---: | ---: | ---: | ---: | ---: |',
@@ -66,7 +64,7 @@ for (const variant of VARIANTS) {
     );
   }
   console.log(
-    `${variant}: covered ${count('covered')}, inherits ${count('inherits')}, none ${count('none')}, justified ${count('justified')}, LEAK ${count('LEAK')}, unknown ${r.unknown.length}`,
+    `${label}: covered ${count('covered')}, inherits ${count('inherits')}, none ${count('none')}, justified ${count('justified')}, LEAK ${count('LEAK')}, unknown ${r.unknown.length}`,
   );
   if (leaks.length) console.log('  leaks:', leaks.join(', '));
   if (r.unknown.length) console.log('  unknown:', r.unknown.join(', '));

@@ -9,13 +9,25 @@ Do not edit by hand.
 - **justified**: not set although the default is a literal color; reason below
 - **LEAK**: a VS Code literal color would show through. Must be zero.
 
-## light
+## Saggar Dark
 
 | covered | inherits | none | justified | LEAK | unknown keys set |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 496 | 417 | 97 | 0 | 0 | 0 |
 
-## dark
+## Saggar Light
+
+| covered | inherits | none | justified | LEAK | unknown keys set |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 496 | 417 | 97 | 0 | 0 | 0 |
+
+## Saggar Terracotta Dark
+
+| covered | inherits | none | justified | LEAK | unknown keys set |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 496 | 417 | 97 | 0 | 0 | 0 |
+
+## Saggar Terracotta Light
 
 | covered | inherits | none | justified | LEAK | unknown keys set |
 | ---: | ---: | ---: | ---: | ---: | ---: |
