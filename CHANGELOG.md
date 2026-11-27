@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-11-27
+
+### Changed
+
+- New icon: a hand-drawn sketch of a lidded saggar on a kiln shelf, ivory on clay.
+
 ## [0.1.0] — 2026-11-27
 
 ### Added
