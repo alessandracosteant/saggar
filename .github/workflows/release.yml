@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Tag matches package.json version
         run: test "${GITHUB_REF_NAME}" = "v$(node -p 'require("./package.json").version')"
+      - name: Dated CHANGELOG section for this version
+        run: node scripts/release-notes.ts > release-notes.md
       - name: Release gate (no known failures)
         run: node scripts/release-gate.ts
       - run: npm run check
@@ -43,7 +45,7 @@ jobs:
       - name: GitHub Release with the .vsix
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" saggar.vsix --title "${GITHUB_REF_NAME}" --notes-file CHANGELOG.md --verify-tag
+        run: gh release create "${GITHUB_REF_NAME}" saggar.vsix --title "${GITHUB_REF_NAME}" --notes-file release-notes.md --verify-tag
 
   marketplace:
     name: publish to VS Marketplace

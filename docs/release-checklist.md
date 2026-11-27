@@ -15,7 +15,8 @@ The first publication is done by hand. After it, tagged releases can publish thr
    "no known failures".
 4. **Manual QA.** Run [manual-qa.md](manual-qa.md) in VS Code and in VSCodium.
 5. **Version.** `package.json` version = the version in `CHANGELOG.md`; move "Unreleased" items
-   under it and set the date.
+   under it and set the date. `node scripts/release-notes.ts` prints that section (the release
+   workflow fails if it is missing or undated, and uses it as the GitHub Release notes).
 6. **Package.** `npm run package` → `saggar.vsix`. Inspect it: `unzip -l saggar.vsix` must list
    only the manifest, `package.json`, `readme.md`, `changelog.md`, `LICENSE.txt`, `icon.png` and
    `themes/*.json`.
