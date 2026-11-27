@@ -252,10 +252,12 @@ searches hue, chroma, lightness and alpha:
 - objective, dark variant: **minimize** it, but never below the surface (no "holes").
 
 Search: a coarse grid (hue range × L × fraction of the gamut's maximum chroma), then a local
-refinement inside the hue range. For each candidate the smallest visible alpha is found by
-binary search (`minVisibleAlpha`), which assumes ΔE grows with alpha — the composite moves along
-a straight line away from the surface — and is checked against a full linear scan on random
-inputs (`test/engine/optimize.test.ts`).
+refinement inside the hue range. For each candidate the smallest visible alpha is found by an
+**exact linear scan** (`minVisibleAlpha`). A binary search was used at first, assuming ΔE grows
+with alpha because the composite moves along a straight line; a property test against a linear
+scan disproved it once Brettel's two-half-plane tritan model was added (`#CE0200` on `#1A1917`:
+visible at α 44, not at 45–46, visible again at 47). The scan stays fast by rejecting an alpha
+at the first failing (vision, rounding) pair.
 
 Results (light, ivory surface, all four visions), as the text ceiling — the largest L at which
 neutral text still has 4.5:1 on the composite:

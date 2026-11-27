@@ -15,6 +15,12 @@ import {
 
 const ALL: Vision[] = ['normal', 'protanopia', 'deuteranopia', 'tritanopia', 'tritanopiaBrettel'];
 
+// Regression: ΔE is not monotone in alpha (Brettel). A binary search returned 47 / 85 here.
+const NON_MONOTONE: [string, string, number, number][] = [
+  ['#CE0200', '#1A1917', 0.015, 44],
+  ['#4A0000', '#1A1917', 0.015, 80],
+];
+
 /** Reference implementation: plain linear scan over every alpha. */
 function linearScan(
   tint: string,
@@ -56,7 +62,7 @@ const hex = fc
         .toUpperCase(),
   );
 
-describe('minVisibleAlpha (binary search) agrees with a linear scan', () => {
+describe('minVisibleAlpha agrees with a reference linear scan', () => {
   it('on random tints and bases, all four visions', () => {
     fc.assert(
       fc.property(
@@ -136,5 +142,12 @@ describe('maximin', () => {
     }));
     const r = maximin(items, (x, y) => ({ value: Math.min(1, Math.abs(x - y)), label: 'capped' }));
     expect(r.choice).toEqual([0, 3]);
+  });
+});
+
+describe('minVisibleAlpha regression: non-monotone visibility', () => {
+  it.each(NON_MONOTONE)('%s on %s at ΔE %s → smallest alpha %s', (tint, base, dE, k) => {
+    expect(minVisibleAlpha(tint, base, dE, ALL, 0x60)).toBe(k);
+    expect(linearScan(tint, base, dE, ALL, 0x60)).toBe(k);
   });
 });

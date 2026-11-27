@@ -220,8 +220,11 @@ Conviene quindi cercare la selezione che si vede di più spendendo meno luminanz
 
 **Formula.** Cerca tinta, croma, L e alpha tali che ΔE_OK(composito, sfondo) ≥ 0.06 nel caso
 peggiore su arrotondamenti e **quattro visioni**. Nel chiaro massimizza la Y del composito; nello
-scuro la minimizza, senza scendere sotto lo sfondo. L'alpha minimo si trova per bisezione, perché
-il composito si allontana dallo sfondo lungo una retta.
+scuro la minimizza, senza scendere sotto lo sfondo. L'alpha minimo si trova provando gli alpha
+uno per uno. All'inizio usavamo la bisezione, convinti che la visibilità crescesse sempre con
+l'alpha, ma un test di proprietà ha trovato un controesempio con Brettel: visibile a 44, non a
+45–46, di nuovo visibile a 47. Lezione: un'ipotesi di monotonia va **testata**, non assunta, e
+va ritestata ogni volta che cambia il modello.
 
 **Esempio.** Nel chiaro l'ottimo libero è un verde lime (`#CFFBBC`), con tetto del testo a
 L 0.533. L'ambra "evidenziatore" (`#FBEBA1`) arriva a 0.524 e il blu a 0.515. Abbiamo scelto

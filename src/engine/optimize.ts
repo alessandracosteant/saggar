@@ -87,10 +87,12 @@ function worstDeltaE(
 }
 
 /**
- * Smallest alpha k ≤ maxAlpha whose composite reaches the visibility target.
- * Binary search assumes ΔE is non-decreasing in k (the composite moves along a straight line
- * away from the base); the result is then checked downwards (k − 1 must fail), and
- * test/engine/optimize.test.ts compares it with a full linear scan.
+ * Smallest alpha k ≤ maxAlpha whose composite reaches the visibility target (worst case over
+ * roundings and visions). Exact linear scan: ΔE is NOT monotone in alpha in general — Brettel's
+ * two-half-plane tritan projection breaks it (e.g. #CE0200 on #1A1917: visible at 44, not at
+ * 45–46, visible again at 47), so a binary search would return a non-minimal alpha.
+ * Fast in practice: a failing alpha is rejected at the first (vision, rounding) that fails, and
+ * the vision that failed last is tried first.
  */
 export function minVisibleAlpha(
   tintHex: string,
@@ -99,21 +101,25 @@ export function minVisibleAlpha(
   visions: readonly Vision[],
   maxAlpha: number,
 ): number {
-  const s = { visions } as TintSearch;
   const baseRgb = parseHex(base);
   const baseSeen = visions.map((v) => seenAs(baseRgb, v));
   const tintRgb = parseHex(tintHex);
-  const ok = (k: number): boolean => worstDeltaE(tintRgb, k, baseRgb, s, baseSeen).worst >= deltaE;
-  if (!ok(maxAlpha)) return -1;
-  let lo = 0; // fails (alpha 0 = the base itself)
-  let hi = maxAlpha; // passes
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if (ok(mid)) hi = mid;
-    else lo = mid;
-  }
-  while (hi > 1 && ok(hi - 1)) hi--; // safety net for local non-monotonicity
-  return hi;
+  const order = visions.map((_, i) => i);
+  const ok = (k: number): boolean => {
+    const cands = floorCeilCandidates(composite(tintRgb, k / 255, baseRgb)).map(bytesToSrgb);
+    for (let o = 0; o < order.length; o++) {
+      const i = order[o]!;
+      for (const c of cands) {
+        if (deltaEOK(seenAs(c, visions[i]!), baseSeen[i]!) < deltaE) {
+          if (o > 0) order.unshift(...order.splice(o, 1)); // try this vision first next time
+          return false;
+        }
+      }
+    }
+    return true;
+  };
+  for (let k = 1; k <= maxAlpha; k++) if (ok(k)) return k;
+  return -1;
 }
 
 function evaluateTint(

@@ -316,7 +316,7 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | Key | Worst ΔE_OK | Worst vision |
 | --- | ---: | --- |
 | `editor.selectionBackground` | 0.061 | tritanopia (Brettel 1997) |
-| `editor.findMatchBackground` | 0.030 | deuteranopia (Machado 2009) |
+| `editor.findMatchBackground` | 0.032 | tritanopia (Brettel 1997) |
 | `diffEditor.insertedTextBackground` | 0.039 | tritanopia (Brettel 1997) |
 | `diffEditor.removedTextBackground` | 0.038 | protanopia (Machado 2009) |
 | `editor.lineHighlightBackground` | 0.017 | tritanopia (Machado 2009) |
@@ -371,8 +371,8 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | `editorGutter.addedBackground` | `editorGutter.background` | `#589A95` | `#1A1917` | 5.41 | 3 | pass |
 | `syntax:quote` | `editor.findMatchBackground` | `#919087` | `#2B0F29` | 5.44 | 4.5 | pass |
 | `syntax:invalid` | `editor.findMatchBackground` | `#D1785B` | `#2B0F29` | 5.44 | 4.5 | pass |
-| `syntax:quote` | `editor.findMatchHighlightBackground` | `#919087` | `#261323` | 5.45 | 4.5 | pass |
-| `syntax:invalid` | `editor.findMatchHighlightBackground` | `#D1785B` | `#261323` | 5.46 | 4.5 | pass |
+| `syntax:quote` | `editor.findMatchHighlightBackground` | `#919087` | `#261324` | 5.45 | 4.5 | pass |
+| `syntax:invalid` | `editor.findMatchHighlightBackground` | `#D1785B` | `#261324` | 5.45 | 4.5 | pass |
 | `syntax:quote` | `editor.background` | `#919087` | `#1A1917` | 5.47 | 4.5 | pass |
 | `syntax:invalid` | `editor.background` | `#D1785B` | `#1A1917` | 5.48 | 4.5 | pass |
 | `debugIcon.continueForeground` | `sideBar.background` | `#6792BE` | `#151411` | 5.64 | 3 | pass |
@@ -442,7 +442,7 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | `syntax:changed` | `editor.wordHighlightBackground` | `#C58EBF` | `#191F24` | 6.33 | 4.5 | pass |
 | `syntax:changed` | `editor.lineHighlightBackground` | `#C58EBF` | `#1F1E1C` | 6.34 | 4.5 | pass |
 | `syntax:changed` | `editor.findMatchBackground` | `#C58EBF` | `#2B0F29` | 6.65 | 4.5 | pass |
-| `syntax:changed` | `editor.findMatchHighlightBackground` | `#C58EBF` | `#261323` | 6.66 | 4.5 | pass |
+| `syntax:changed` | `editor.findMatchHighlightBackground` | `#C58EBF` | `#261324` | 6.66 | 4.5 | pass |
 | `input.placeholderForeground` | `input.background` | `#A8A69E` | `#21201E` | 6.68 | 4.5 | pass |
 | `syntax:changed` | `editor.background` | `#C58EBF` | `#1A1917` | 6.69 | 4.5 | pass |
 | `breadcrumb.foreground` | `editor.background` | `#A8A69E` | `#1A1917` | 7.21 | 4.5 | pass |
@@ -487,10 +487,10 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | `syntax:code` | `editor.wordHighlightBackground` | `#AABA93` | `#191F24` | 8.04 | 4.5 | pass |
 | `syntax:code` | `editor.lineHighlightBackground` | `#AABA93` | `#1F1E1C` | 8.05 | 4.5 | pass |
 | `syntax:inserted` | `editor.findMatchBackground` | `#8BB7E5` | `#2B0F29` | 8.31 | 4.5 | pass |
-| `syntax:inserted` | `editor.findMatchHighlightBackground` | `#8BB7E5` | `#261323` | 8.34 | 4.5 | pass |
+| `syntax:inserted` | `editor.findMatchHighlightBackground` | `#8BB7E5` | `#261324` | 8.33 | 4.5 | pass |
 | `syntax:inserted` | `editor.background` | `#8BB7E5` | `#1A1917` | 8.37 | 4.5 | pass |
 | `syntax:code` | `editor.findMatchBackground` | `#AABA93` | `#2B0F29` | 8.44 | 4.5 | pass |
-| `syntax:code` | `editor.findMatchHighlightBackground` | `#AABA93` | `#261323` | 8.46 | 4.5 | pass |
+| `syntax:code` | `editor.findMatchHighlightBackground` | `#AABA93` | `#261324` | 8.45 | 4.5 | pass |
 | `syntax:code` | `editor.background` | `#AABA93` | `#1A1917` | 8.49 | 4.5 | pass |
 | `badge.foreground` | `badge.background` | `#EAE9E1` | `#2F2E2A` | 11.16 | 4.5 | pass |
 | `debugView.stateLabelForeground` | `debugView.stateLabelBackground` | `#EAE9E1` | `#2F2E2A` | 11.16 | 4.5 | pass |
@@ -528,7 +528,7 @@ Thresholds: primary text 7:1 · text and syntax 4.5:1 · non-text indicators 3:1
 | `syntax:strong` | `editor.wordHighlightBackground` | `#EAE9E1` | `#191F24` | 13.65 | 4.5 | pass |
 | `syntax:strong` | `editor.lineHighlightBackground` | `#EAE9E1` | `#1F1E1C` | 13.68 | 4.5 | pass |
 | `syntax:strong` | `editor.findMatchBackground` | `#EAE9E1` | `#2B0F29` | 14.33 | 4.5 | pass |
-| `syntax:strong` | `editor.findMatchHighlightBackground` | `#EAE9E1` | `#261323` | 14.37 | 4.5 | pass |
+| `syntax:strong` | `editor.findMatchHighlightBackground` | `#EAE9E1` | `#261324` | 14.36 | 4.5 | pass |
 | `breadcrumb.activeSelectionForeground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
 | `breadcrumb.focusForeground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 4.5 | pass |
 | `editor.foreground` | `editor.background` | `#EAE9E1` | `#1A1917` | 14.42 | 7 | pass |

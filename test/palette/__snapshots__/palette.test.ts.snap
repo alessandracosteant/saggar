@@ -29,7 +29,7 @@ exports[`dark palette, direction ink > resolved palette snapshot 1`] = `
   "fg.disabled": "#5F5E58",
   "fg.muted": "#A8A69E",
   "fg.subtle": "#888780",
-  "find.match": "#44004266",
+  "find.match": "#43004466",
   "focus": "#D37B5E",
   "hint": "#589A95",
   "info": "#6792BE",
