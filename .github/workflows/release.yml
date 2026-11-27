@@ -1,0 +1,87 @@
+# Release on a v* tag: check → package the .vsix → GitHub Release → publish.
+#
+# Publishing uses Trusted Publishing (OIDC) on both registries: no PAT, no stored secret.
+# It only runs when the repository variable PUBLISH is 'true' — the FIRST publication is done by
+# hand (see docs/release-checklist.md); set PUBLISH=true afterwards to let tags publish.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: check and package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub Release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tag matches package.json version
+        run: test "${GITHUB_REF_NAME}" = "v$(node -p 'require("./package.json").version')"
+      - name: Release gate (no known failures)
+        run: node scripts/release-gate.ts
+      - run: npm run check
+      - name: Generated themes are up to date
+        run: |
+          npm run build
+          git diff --exit-code -- themes/
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: saggar.vsix
+          if-no-files-found: error
+      - name: GitHub Release with the .vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" saggar.vsix --title "${GITHUB_REF_NAME}" --notes-file CHANGELOG.md --verify-tag
+
+  marketplace:
+    name: publish to VS Marketplace
+    needs: package
+    if: vars.PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC token for Marketplace Trusted Publishing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - run: npx vsce publish --packagePath saggar.vsix --oidc
+
+  open-vsx:
+    name: publish to Open VSX
+    needs: package
+    if: vars.PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC token for Open VSX trusted publishers
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      # --trusted-publishing: fail rather than fall back to a personal access token.
+      - run: npx ovsx publish --packagePath saggar.vsix --trusted-publishing
