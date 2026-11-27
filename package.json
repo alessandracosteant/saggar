@@ -2,9 +2,15 @@
   "name": "saggar",
   "displayName": "Saggar",
   "description": "A warm, measured color theme, readable with color vision deficiencies too. Contrast is solved by construction, not eyeballed.",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "publisher": "saggar",
   "license": "MIT",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#FAF9F5",
+    "theme": "light"
+  },
+  "pricing": "Free",
   "type": "module",
   "engines": {
     "vscode": "^1.64.0",
@@ -51,7 +57,9 @@
     "coverage": "node scripts/coverage.ts",
     "preview": "node scripts/preview.ts && node scripts/render.ts",
     "gate": "node scripts/release-gate.ts",
-    "audit": "node scripts/audit.ts"
+    "audit": "node scripts/audit.ts",
+    "images": "node scripts/images.ts",
+    "package": "vsce package --no-dependencies --out saggar.vsix"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -59,9 +67,11 @@
     "@shikijs/vscode-textmate": "^10.1.0",
     "@types/culori": "^4.0.1",
     "@types/node": "^24.19.2",
+    "@vscode/vsce": "^4.1.1",
     "culori": "^4.0.2",
     "eslint": "^10.15.0",
     "fast-check": "^4.11.0",
+    "ovsx": "^1.4.0",
     "prettier": "^3.10.1",
     "shiki": "^4.6.0",
     "typescript": "~6.0.3",

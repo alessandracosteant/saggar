@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] — not yet published
+
+### Added
+
+- Saggar Light and Saggar Dark, generated from OKLCH token specifications.
+- Contrast solved by construction: main text ≥ 7:1, syntax and secondary text ≥ 4.5:1,
+  indicators ≥ 3:1 (WCAG 2.x), on every surface text sits on, including translucent highlights.
+- Syntax colors distinguishable (ΔE_OK) under simulated protanopia, deuteranopia and tritanopia
+  (Machado 2009; Brettel 1997 for tritanopia).
+- Coverage of all color keys of VS Code 1.147 with no literal default left unset.
+- Semantic token colors consistent with TextMate scopes.
+- Independent contrast audit (`docs/contrast-report.md`).

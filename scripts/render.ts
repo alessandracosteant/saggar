@@ -86,8 +86,9 @@ export async function renderSvg(
       out += `<rect x="0.5" y="${y + 0.5}" width="${width - 1}" height="${LINE_H - 1}" fill="none" stroke="${lineBorder}"/>`;
   }
   if (selLine >= 0) {
-    const x = PAD + 48 + CHAR_W * 4;
-    out += `<rect x="${x}" y="${y0 + selLine * LINE_H}" width="${CHAR_W * (src[selLine]!.length - 4)}" height="${LINE_H}" fill="${sel}"/>`;
+    const indent = src[selLine]!.length - src[selLine]!.trimStart().length;
+    const x = PAD + 48 + CHAR_W * indent;
+    out += `<rect x="${x}" y="${y0 + selLine * LINE_H}" width="${CHAR_W * (src[selLine]!.length - indent)}" height="${LINE_H}" fill="${sel}"/>`;
   }
   lines.forEach((tokens, i) => {
     const y = y0 + i * LINE_H + 14;
