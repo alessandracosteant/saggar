@@ -27,6 +27,12 @@ const CASES: [lang: string, code: string, declared: string[], used: string[]][] 
     ['Px', 'bisect'],
     ['bisect'],
   ],
+  [
+    'javascript',
+    'class Swatch {}\nfunction paint() { return mix(new Swatch()); }',
+    ['Swatch', 'paint'],
+    ['mix', 'Swatch'],
+  ],
   ['lua', 'local function helper() end\nlocal function f() helper() end', ['helper'], ['helper']],
   ['luau', 'local function valid() end\nlocal function f() valid() end', ['valid'], ['valid']],
   ['markdown', '# Title\n\ntext', ['Title'], []],
