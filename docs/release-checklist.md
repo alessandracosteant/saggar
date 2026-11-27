@@ -33,23 +33,27 @@ The first publication is done by hand. After it, tagged releases can publish thr
 
 ### Open VSX
 
-1. Create an Eclipse account with your GitHub username, sign in to https://open-vsx.org with
-   GitHub, and accept the Publisher Agreement (profile → _Log in with Eclipse_).
-2. Create an access token (user settings → Access Tokens). It is only needed for this first
-   publication.
-3. `npx ovsx create-namespace alessandracosteant -p <token>`
-4. `npx ovsx publish --packagePath saggar.vsix -p <token>`
-5. Claim verified ownership of the namespace (Namespace Access page). Open VSX requires a
-   verified namespace, owned by you, before it lets you register a trusted publisher.
-6. Delete the token when done.
+All in the browser, free, no token (Open VSX wiki, _Publishing Extensions_):
+
+1. Create a free Eclipse account at https://accounts.eclipse.org/user/register and fill in the
+   _GitHub Username_ field with `alessandracosteant` (the same GitHub account used on
+   open-vsx.org).
+2. Sign in to https://open-vsx.org with GitHub → avatar → _Settings_ → _Log in with Eclipse_ →
+   _Show Publisher Agreement_ → _Agree_.
+3. _Publish_ (top right) → _Publish Extension_ → drop `saggar.vsix`. Publishing from the website
+   creates the namespace matching the GitHub ID, which is the publisher ID `alessandracosteant`.
+   The extension shows as deactivated for a few seconds while it is scanned.
+4. Request ownership of the namespace (wiki page _Namespace Access_): without it the listing shows
+   an "unverified publisher" warning, and Open VSX only lets an owner of a verified namespace
+   register a trusted publisher.
 
 ## Afterwards: automatic publication on tags
 
 1. **Marketplace Trusted Publishing** (after the first upload by hand: whether OIDC can create a
    new extension is not documented). Publisher page → _Trusted Publishing_ → _Create_: repository
    owner, repository `saggar`, workflow `release.yml`, no environment.
-2. **Open VSX trusted publisher** (needs the verified namespace and the first version, published
-   with the token above). https://open-vsx.org/user-settings/trusted-publishers → register
+2. **Open VSX trusted publisher** (needs the verified namespace and the first version, from the
+   steps above). https://open-vsx.org/user-settings/trusted-publishers → register
    the same repository and workflow for the namespace (for a private repository, pass the
    one-time registration code on the first run).
 3. **Enable.** Repository → Settings → Variables → `PUBLISH = true`.
