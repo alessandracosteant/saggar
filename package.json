@@ -46,11 +46,12 @@
     "typecheck": "tsc",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "check": "npm run typecheck && npm run lint && npm test && npm run coverage",
+    "check": "npm run typecheck && npm run lint && npm test && npm run coverage && npm run audit",
     "keys": "node scripts/vscode-keys.ts 1.147.0",
     "coverage": "node scripts/coverage.ts",
     "preview": "node scripts/preview.ts && node scripts/render.ts",
-    "gate": "node scripts/release-gate.ts"
+    "gate": "node scripts/release-gate.ts",
+    "audit": "node scripts/audit.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

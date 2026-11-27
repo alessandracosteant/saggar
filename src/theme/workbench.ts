@@ -441,7 +441,8 @@ export function workbenchColors(p: Palette, d: Direction): Record<string, string
     'gitDecoration.renamedResourceForeground': c('info'),
     'gitDecoration.conflictingResourceForeground': c('special'),
     'gitDecoration.submoduleResourceForeground': c('fg.muted'),
-    'gitDecoration.ignoredResourceForeground': c('fg.disabled'),
+    // Ignored files are de-emphasized, not disabled: still text (audit found 2.40:1 with fg.disabled).
+    'gitDecoration.ignoredResourceForeground': c('fg.subtle'),
     'scmGraph.foreground1': c('info'),
     'scmGraph.foreground2': c('special'),
     'scmGraph.foreground3': c('hint'),
@@ -455,7 +456,7 @@ export function workbenchColors(p: Palette, d: Direction): Record<string, string
     'debugToolBar.background': c('bg.raised'),
     'debugToolBar.border': c('border'),
     'debugIcon.breakpointForeground': c('error'),
-    'debugIcon.breakpointDisabledForeground': c('fg.disabled'),
+    'debugIcon.breakpointDisabledForeground': c('border.control'),
     'debugIcon.breakpointUnverifiedForeground': c('fg.muted'),
     'debugIcon.breakpointCurrentStackframeForeground': c('focus'),
     'debugIcon.breakpointStackframeForeground': c('success'),
@@ -539,7 +540,8 @@ export function workbenchColors(p: Palette, d: Direction): Record<string, string
     'chat.avatarBackground': c('bg.raised'),
     'chat.avatarForeground': c('fg'),
     'chat.slashCommandBackground': tint('list.active'),
-    'chat.slashCommandForeground': c('accent.fg'),
+    // Text on a tint: fg is solved on list.active, clay-as-text is not (audit found 4.16:1).
+    'chat.slashCommandForeground': c('fg'),
     'chat.editedFileForeground': c('warning'),
     'chat.linesAddedForeground': c('hint'),
     'chat.linesRemovedForeground': c('error'),

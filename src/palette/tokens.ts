@@ -262,6 +262,8 @@ export const TOKENS = {
     target: 6,
     min: THRESHOLD.text,
   },
+  /** De-emphasized but informative text (e.g. git-ignored files): exactly the AA floor. */
+  'fg.subtle': { kind: 'text', hue: 'neutral', on: LIST_ON, target: 4.5, min: THRESHOLD.text },
   /** Input borders, checkboxes: boundaries needed to identify a control (WCAG 1.4.11). */
   'border.control': {
     kind: 'text',
