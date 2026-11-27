@@ -5,6 +5,14 @@
   "version": "0.1.0",
   "publisher": "saggar",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alessandracosteant/claudecolor.git"
+  },
+  "homepage": "https://github.com/alessandracosteant/claudecolor#readme",
+  "bugs": {
+    "url": "https://github.com/alessandracosteant/claudecolor/issues"
+  },
   "icon": "icon.png",
   "galleryBanner": {
     "color": "#FAF9F5",
