@@ -32,11 +32,11 @@ import {
   type Vision,
 } from '../engine/index.ts';
 import { MIN_DELTA_E, VISIONS } from './distinguish.ts';
-import { DARK_CHROMA_SCALE, HUES, NEUTRAL_HUE, chromaFor, type Variant } from './hues.ts';
+import { FLAVORS, type Flavor } from './flavors.ts';
+import { DARK_CHROMA_SCALE, HUES, chromaFor, type Variant } from './hues.ts';
 import {
   pick,
   SYNTAX,
-  SYNTAX_TOKENS,
   TOKEN_NAMES,
   TOKENS,
   type Backdrop,
@@ -100,7 +100,8 @@ function assertToken(n: string, from: string): TokenName {
   return n;
 }
 
-const hueOf = (ref: HueRef): number => (ref === 'neutral' ? NEUTRAL_HUE : HUES[ref].h);
+const hueOfIn = (neutralHue: number, ref: HueRef): number =>
+  ref === 'neutral' ? neutralHue : HUES[ref].h;
 
 function chromaOf(ref: HueRef, explicit: number | undefined, variant: Variant): number {
   const scale = variant === 'dark' ? DARK_CHROMA_SCALE : 1;
@@ -124,6 +125,8 @@ export interface ResolveOptions {
   readonly exclude?: readonly TokenName[];
   /** Clay anchor tolerance (ΔE_OK); defaults to SYNTAX.anchorDeltaE. */
   readonly anchorDeltaE?: number;
+  /** Palette flavor (src/palette/flavors.ts); defaults to 'saggar'. */
+  readonly flavor?: Flavor['id'];
 }
 
 const cache = new Map<string, Palette>();
@@ -138,6 +141,11 @@ export function resolvePalette(variant: Variant, opts: ResolveOptions = {}): Pal
 }
 
 function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
+  const flavor = FLAVORS[opts.flavor ?? 'saggar'];
+  /** Token specifications of this flavor. */
+  const T: Readonly<Record<TokenName, TokenSpec>> = { ...TOKENS, ...flavor.overrides };
+  const hueOf = (ref: HueRef): number => hueOfIn(flavor.neutralHue, ref);
+  const syntaxTokens = TOKEN_NAMES.filter((n) => T[n].kind === 'syntax');
   const done = new Map<TokenName, ResolvedToken>();
   const visiting = new Set<TokenName>();
   let syntaxReport: SyntaxReport | undefined;
@@ -147,7 +155,7 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
     if (hit) return hit;
     if (visiting.has(name)) throw new Error(`Cycle in token graph at ${name}`);
     visiting.add(name);
-    const spec: TokenSpec = TOKENS[name];
+    const spec = T[name];
     if (spec.kind === 'syntax') {
       solveSyntaxGroup();
     } else {
@@ -205,7 +213,7 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
   const tint = (name: TokenName, spec: TintSpec): ResolvedToken => {
     // The partner of a pair is solved together with its leader.
     const leader = TOKEN_NAMES.find((n) => {
-      const s: TokenSpec = TOKENS[n];
+      const s = T[n];
       return s.kind === 'tint' && s.pairWith?.token === name;
     });
     if (leader) {
@@ -238,7 +246,7 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
     let how: string;
     if (spec.optimize && spec.pairWith) {
       const partnerName = assertToken(spec.pairWith.token, name);
-      const partner = TOKENS[partnerName] as TintSpec;
+      const partner = T[partnerName] as TintSpec;
       const objective = variant === 'light' ? 'maxY' : 'minY';
       const [from, to] = pick(spec.optimize, variant);
       const [pFrom, pTo] = pick(partner.optimize!, variant);
@@ -454,11 +462,12 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
       const actual = hexToOklch(hex);
       return { hex, L: actual.L, C: actual.C, seen: seenAll(hex), cr: r.worstAll(hex), recessive };
     };
-    const members = SYNTAX_TOKENS.filter((n) => !(opts.exclude ?? []).includes(n));
+    const excluded = [...flavor.exclude, ...(opts.exclude ?? [])];
+    const members = syntaxTokens.filter((n) => !excluded.includes(n));
     const anchorDeltaE = opts.anchorDeltaE ?? SYNTAX.anchorDeltaE;
     // Excluded members still get a color (their design value), but take no part in the group.
-    for (const name of SYNTAX_TOKENS.filter((n) => !members.includes(n))) {
-      const spec = TOKENS[name] as SyntaxSpec;
+    for (const name of syntaxTokens.filter((n) => !members.includes(n))) {
+      const spec = T[name] as SyntaxSpec;
       const h = hueOf(spec.hue);
       const C0 = chromaOf(spec.hue, spec.C, variant);
       const q = quantize(
@@ -476,7 +485,7 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
       });
     }
     const items = members.map((name) => {
-      const spec = TOKENS[name] as SyntaxSpec;
+      const spec = T[name] as SyntaxSpec;
       const h = hueOf(spec.hue);
       const C0 = chromaOf(spec.hue, spec.C, variant);
       const designL = r.solveL(h, C0, pick(spec.design, variant)).L;
@@ -549,7 +558,7 @@ function resolveUncached(variant: Variant, opts: ResolveOptions): Palette {
     });
     result.choice.forEach((c, i) => {
       const name = items[i]!.id;
-      if (!isTokenName(name) || TOKENS[name].kind !== 'syntax') return;
+      if (!isTokenName(name) || T[name].kind !== 'syntax') return;
       done.set(name, {
         name,
         kind: 'syntax',

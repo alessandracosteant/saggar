@@ -33,6 +33,10 @@ export const HUES = {
   clay: { h: 38.8, C: 0.131 },
   crimson: { h: 22, C: 0.15 },
   amber: { h: 75, C: 0.12 },
+  /** Terracotta flavor: strings and numbers (an ochre brown). */
+  ochre: { h: 80, C: 0.11 },
+  /** Terracotta flavor: comments, the one cool note (slate grey). */
+  slate: { h: 240, C: 0.02 },
   sage: { h: 127.1, C: 0.09 },
   teal: { h: 190, C: 0.075 },
   blue: { h: 249.3, C: 0.09 },

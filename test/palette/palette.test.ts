@@ -12,6 +12,7 @@ import {
   solveContrastColor,
 } from '../../src/engine/index.ts';
 import { VISIONS } from '../../src/palette/distinguish.ts';
+import { FLAVORS, type Flavor } from '../../src/palette/flavors.ts';
 import { HUES, VARIANTS } from '../../src/palette/hues.ts';
 import { resolvePalette } from '../../src/palette/resolve.ts';
 import {
@@ -27,7 +28,9 @@ import {
 import { DIRECTIONS } from '../../src/theme/directions.ts';
 import { paletteFor } from '../../src/theme/vscode.ts';
 
-const specOf = (n: TokenName): TokenSpec => TOKENS[n];
+/** The spec of a token in a given palette flavor (flavor overrides win). */
+const specOf = (n: TokenName, flavor: Flavor['id'] = 'saggar'): TokenSpec =>
+  FLAVORS[flavor].overrides[n] ?? TOKENS[n];
 const CASES = VARIANTS.flatMap((v) => Object.values(DIRECTIONS).map((d) => [v, d.id] as const));
 
 describe.each(CASES)('%s palette, direction %s', (variant, dirId) => {
@@ -47,7 +50,7 @@ describe.each(CASES)('%s palette, direction %s', (variant, dirId) => {
 
   it('every text token meets its minimum on every backdrop (worst case over rounding)', () => {
     for (const n of TOKEN_NAMES) {
-      const spec = specOf(n);
+      const spec = specOf(n, d.flavor);
       if (spec.kind !== 'text') continue;
       expect(p.tokens[n].checks.length, n).toBe(spec.on.length);
       for (const c of p.tokens[n].checks) {
@@ -77,7 +80,7 @@ describe.each(CASES)('%s palette, direction %s', (variant, dirId) => {
 
   it('enabled tints reach their visibility target in every vision, within the cap', () => {
     for (const n of TOKEN_NAMES) {
-      const spec = specOf(n);
+      const spec = specOf(n, d.flavor);
       if (spec.kind !== 'tint') continue;
       const t = p.tokens[n];
       expect(t.alpha!, n).toBeLessThanOrEqual(spec.maxAlpha);
@@ -91,7 +94,7 @@ describe.each(CASES)('%s palette, direction %s', (variant, dirId) => {
 
   it('chromatic text keeps its hue (same tints by day and by night)', () => {
     for (const n of TOKEN_NAMES) {
-      const spec = specOf(n);
+      const spec = specOf(n, d.flavor);
       if ((spec.kind !== 'text' && spec.kind !== 'syntax') || spec.hue === 'neutral') continue;
       const actual = hexToOklch(p.tokens[n].hex);
       if (actual.C < 0.03) continue; // hue is meaningless near grey
