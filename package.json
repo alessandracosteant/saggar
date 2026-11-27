@@ -3,15 +3,15 @@
   "displayName": "Saggar",
   "description": "A warm, measured color theme, readable with color vision deficiencies too. Contrast is solved by construction, not eyeballed.",
   "version": "0.1.0",
-  "publisher": "saggar",
+  "publisher": "alessandracosteant",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/alessandracosteant/claudecolor.git"
+    "url": "https://github.com/alessandracosteant/saggar.git"
   },
-  "homepage": "https://github.com/alessandracosteant/claudecolor#readme",
+  "homepage": "https://github.com/alessandracosteant/saggar#readme",
   "bugs": {
-    "url": "https://github.com/alessandracosteant/claudecolor/issues"
+    "url": "https://github.com/alessandracosteant/saggar/issues"
   },
   "icon": "icon.png",
   "galleryBanner": {

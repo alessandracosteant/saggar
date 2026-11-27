@@ -15,14 +15,14 @@ contrast and distinguishability instead of picked by eye.
 **VS Code** — search for _Saggar_ in the Extensions view, or run:
 
 ```sh
-code --install-extension saggar.saggar
+code --install-extension alessandracosteant.saggar
 ```
 
 **VSCodium** (and other editors that use [Open VSX](https://open-vsx.org)) — search for _Saggar_ in
 the Extensions view, or run:
 
 ```sh
-codium --install-extension saggar.saggar
+codium --install-extension alessandracosteant.saggar
 ```
 
 **From a `.vsix` file** — Extensions view → `…` → _Install from VSIX…_
